@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Korkenknall</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Korkenknall">
+<meta name="theme-color" content="#05261d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(bagel-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(bagel.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(figtree-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(figtree.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+:root{--glas:#05261d;--glas2:#0c3b2e;--gold:#f6c945;--ink:#12100c;--hell:#fff6dc;--ton:#1fe0c4;
+--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--dis:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:var(--glas);color:var(--hell);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
+h1,h2{font-family:var(--dis);font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+p{margin:0}
+#app{position:fixed;inset:0;max-width:520px;margin:auto}
+.seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gross{min-height:60px;border-radius:18px;background:var(--gold);color:var(--ink);font:400 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
+.gross:active,.zwei button:active{transform:scale(.97)}
+.gross:disabled{opacity:.4}
+.leise{min-height:48px;font-weight:700;padding:0 12px;flex:none}
+.zeile{display:flex;gap:10px;align-items:center}.zeile>*{flex:1}
+.fuell{flex:1}
+/* Start */
+.bild{margin:calc(-14px - var(--o)) -18px 0;flex:1 0 300px;max-height:470px;position:relative;overflow:hidden}
+.bild svg{position:absolute;inset:0;width:100%;height:100%}
+.start h1{font-size:clamp(46px,14.5vw,68px);color:var(--gold);margin:-8px 0 6px}
+.namen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.namen button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--glas2);font-weight:700}
+.namen button span{color:var(--gold);margin-left:8px}
+form{display:flex;gap:8px;margin:14px 0 0}
+form input{flex:1;min-height:52px;border-radius:14px;border:2px solid #39705f;background:#031a14;padding:0 14px;font-size:17px}
+form input::placeholder{color:#9fc2b5}
+form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weight:800}
+/* Auswahl */
+.wahl{padding:0;gap:0;overflow:hidden}
+.wahl header{padding:calc(var(--o) + 12px) 18px 18px}
+.wahl h1{font-size:38px;color:var(--gold)}
+.feld{flex:1;text-align:left;color:var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.feld b{font:400 clamp(38px,12vw,52px)/1 var(--dis)}.feld:last-child{padding-bottom:calc(var(--u) + 22px)}
+.feld:active{filter:brightness(1.1)}
+/* Spiel */
+.spiel{background:var(--ton);color:var(--ink);padding-inline:16px;overflow:hidden}
+.kopf{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:800;flex:none}
+.kopf button{min-height:44px;min-width:44px;font-weight:800}
+.regeln{display:flex;flex-direction:column;gap:6px;flex:none}
+.regeln button{background:var(--ink);color:var(--hell);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.25;text-align:left;display:flex;gap:10px;justify-content:space-between;min-height:44px;align-items:center}
+.regeln span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.regeln em{font-style:normal;color:var(--gold);flex:none}
+.karte{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:10px 2px;overflow:hidden;min-height:0}
+.karte>svg{position:absolute;right:-40px;bottom:-34px;width:230px;opacity:.13;pointer-events:none}
+.karte .art{font-weight:800;font-size:17px}
+.karte .text{font-weight:800;font-size:clamp(24px,7.4vw,33px);line-height:1.17;letter-spacing:-.015em;text-wrap:pretty;position:relative}
+.karte .text.lang{font-size:clamp(21px,6.2vw,27px)}
+.karte .text u{text-decoration:none;box-shadow:inset 0 -.32em rgba(255,255,255,.5)}
+.karte h2{font-size:clamp(44px,14vw,62px)}
+.karte .klein{font-weight:700;font-size:17px;position:relative}
+.neu .karte>*:not(svg){animation:rein .28s cubic-bezier(.2,1.3,.5,1) backwards}
+@keyframes rein{from{transform:translateX(46px) rotate(1.5deg);opacity:0}}
+.uhr{align-self:flex-start;min-height:52px;border-radius:26px;background:var(--ink);color:var(--gold);padding:0 22px;font:400 22px var(--dis);position:relative;z-index:1}
+.wer{flex:none;padding:8px 0 10px}.wer p{font-size:14px;font-weight:700;margin-bottom:6px}
+.wer div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wer button,.pick button{min-height:44px;border-radius:12px;background:rgba(18,16,12,.13);font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
+.wer .an,.pick .an{background:var(--ink);color:var(--gold)}
+.unten{display:flex;gap:8px;flex:none}
+.unten button{min-height:58px;border-radius:16px;font-weight:800;font-size:15px;background:rgba(18,16,12,.13);padding:0 12px}
+.unten .weiter{flex:1;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.unten button:disabled{opacity:.35}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.pick button{min-height:54px;font-size:17px}
+.anstoss{font-size:14px;font-weight:800;background:var(--ink);color:var(--hell);border-radius:12px;padding:8px 12px;text-align:center;flex:none;margin-bottom:6px}
+/* Minispiele */
+.mitte{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:0}
+.riesig{font:400 clamp(72px,27vw,130px)/1 var(--dis);font-variant-numeric:tabular-nums}
+.flaeche{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;width:100%;padding:calc(var(--o) + 20px) 20px calc(var(--u) + 20px);touch-action:none;color:var(--ink)}
+.haelfte{position:absolute;left:0;right:0;height:50%;width:100%;font:400 34px/1.1 var(--dis);touch-action:none;padding:24px;background:var(--glas);color:var(--hell)}
+.haelfte.oben{top:0;transform:rotate(180deg);background:var(--glas2)}.haelfte.unterh{bottom:0}
+.los .haelfte{background:var(--gold);color:var(--ink)}.los .oben{background:#fff}
+.bombe{width:min(56vw,230px)}
+.tickt .bombe{animation:wackel .5s infinite alternate}@keyframes wackel{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.04)}}
+.rad{position:relative;width:min(84vw,360px,48vh)}.rad svg{width:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.rad::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 16px);border:16px solid transparent;border-top:30px solid var(--ink)}
+.spielkarte{width:150px;height:212px;border-radius:16px;background:#fff;box-shadow:0 8px 0 rgba(18,16,12,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 78px/1 var(--dis);color:var(--ink)}
+.spielkarte.rot{color:#d3122f}.spielkarte svg{width:52px;margin-top:8px;fill:currentColor}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;flex:none}
+.zwei button{min-height:62px;border-radius:16px;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.liste{width:100%;list-style:none;margin:0;padding:0;font-weight:800;font-size:19px}
+.liste li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid rgba(18,16,12,.2)}
+/* Blatt */
+.blatt{position:absolute;inset:0;background:var(--glas);z-index:20;overflow-y:auto;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 24px);display:flex;flex-direction:column;gap:14px}
+.blatt h1{font-size:38px;color:var(--gold)}.blatt h2{font-size:24px;margin-top:8px}
+.schalter{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;text-align:left;width:100%;border-bottom:1px solid #1d5342;font-weight:700;flex:none}
+.schalter small{display:block;font-weight:500;font-size:14px;color:#b9d6cb}
+.schalter i{flex:none;width:56px;height:34px;border-radius:17px;background:#31584b;position:relative}
+.schalter i::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;left:3px;top:3px;background:var(--hell);transition:left .15s}
+.schalter[aria-checked=true] i{background:var(--gold)}.schalter[aria-checked=true] i::after{left:25px;background:var(--ink)}
+.kachel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kachel button{min-height:68px;border-radius:16px;background:var(--glas2);font-weight:800;padding:8px}
+.kachel button:disabled{opacity:.4}
+.sek{min-height:54px;border-radius:16px;background:var(--glas2);font-weight:800;width:100%;flex:none}
+.end li{border-color:#1d5342;align-items:center}.end small{display:block;color:var(--gold);font-size:15px}
+/* Mitternacht */
+#nacht{position:absolute;inset:0;z-index:50;background:#021711;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#nacht.da{display:flex}#nacht canvas{position:absolute;inset:0;width:100%;height:100%}
+#nacht>*:not(canvas){position:relative}
+#nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
+#nacht h1{font-size:clamp(46px,14vw,70px);color:var(--gold)}
+#nacht button{margin-top:28px;max-width:320px}
+.quer{display:none}
+@media (orientation:landscape) and (max-height:480px){.quer{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--glas);font:400 28px var(--dis);color:var(--gold)}}
+@media (max-height:640px){.karte .text{font-size:23px}.karte .text.lang{font-size:19px}.unten button{min-height:50px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.regeln:has(button+button)~.karte{gap:9px;padding-block:4px}.regeln:has(button+button)~.karte .text{font-size:20px}
+.spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"><main id="bild"></main><div id="blatt"></div><div id="nacht"></div></div>
+<div class="quer">Bitte hochkant drehen</div>
+<script>
+/* KARTEN. Eine Zeile = eine Karte.
+   {A} {B} = zufällige Namen. {1} {2} {3} = kleine, mittlere, große Schluckzahl.
+   ~m3 = ab 3 Spielern. ~t10 = 10-Sekunden-Timer. ~s = Silvesterkarte.
+   ~r5|gruppe|Text = Regel für 5 Karten, danach zeigt die App den Text.
+   Zwei Regeln derselben Gruppe laufen nie gleichzeitig. */
+const CARDS = {
+harmlos: `
+Alle flüstern ab jetzt. Wer laut wird, trinkt {2}. ~r5|sprache|Ihr dürft wieder normal laut reden.
+Niemand darf mehr „ja“ oder „nein“ sagen. Jeder Ausrutscher kostet {1}. ~r6|wort|„Ja“ und „nein“ sind wieder erlaubt.
+Alle trinken nur noch mit der schwachen Hand. Wer es vergisst, trinkt {2} extra. ~r6|hand|Ihr dürft wieder mit jeder Hand trinken.
+{A} ist Dirigent. Hebt {A} die Hand, müssen alle summen. Wer zuletzt einsteigt, trinkt {1}. ~r5|geste|{A} legt den Taktstock ab.
+Vornamen sind verboten. Wer einen ausspricht, trinkt {2}. ~r5|wort|Ihr dürft euch wieder beim Namen nennen.
+{A} spricht wie eine Nachrichtensprecherin oder ein Nachrichtensprecher. Wer dabei lacht, trinkt {1}. ~r4|sprache|{A} darf wieder normal sprechen.
+Der Boden ist heilig: Vor jedem Trinken klopft ihr zweimal auf den Tisch. Vergessen kostet {2}. ~r6|hand|Das Klopfen hat ein Ende.
+{A} und {B} sind Spiegelbilder: Trinkt eine Person, trinkt die andere mit. ~m3 ~r5|paar|{A} und {B} trinken wieder unabhängig.
+Handys sind tabu, außer diesem hier. Wer seins anfasst, trinkt {3}. ~r8|handy|Ihr dürft eure Handys wieder anfassen.
+Jeder Satz von {A} endet mit „und das ist Fakt“. Vergessen kostet {1}. ~r5|sprache|{A} muss keine Fakten mehr verkünden.
+{A}, sing den Refrain eines Songs aus diesem Jahr mit voller Inbrunst oder trink {3}. ~s
+{A}, halte aus dem Stand eine Dankesrede, als hättest du gerade den Oscar gewonnen. 20 Sekunden, sonst {3}. ~t20
+{A}, nenne in 10 Sekunden fünf Vorsätze, die nie jemand einhält. Sonst trinkst du {3}. ~t10 ~s
+{A}, mach 20 Sekunden lang einen Hahn nach, der verschlafen hat. Oder trink {3}. ~t20
+{A}, lass {B} einen Satz bestimmen, den du sofort ganz dramatisch vorträgst. Weigerung kostet {3}.
+{A} und {B}: Starrduell. Wer zuerst lacht oder wegschaut, trinkt {3}.
+{A} und {B}: Schere, Stein, Papier, zwei Siege reichen. Wer verliert, trinkt {3}.
+{A} und {B}: Armdrücken mit der schwachen Hand. Wer verliert, trinkt {2}.
+{A} und {B}: Nennt abwechselnd Automarken. Wer stockt, trinkt {2}.
+{A} und {B}: Nennt abwechselnd Dinge, die man an Silvester braucht. Wer stockt, trinkt {2}. ~s
+{A} und {B}: Steht auf einem Bein. Wer zuerst wackelt, trinkt {2}.
+{A} und {B}: Führt einen Handschlag vor, den ihr jetzt erfindet. Zehn Sekunden Zeit, sonst trinkt ihr beide {2}. ~t10
+{A} und {B}: Sagt gleichzeitig eine Zahl von 1 bis 5. Gleiche Zahl: alle anderen trinken {3}. Sonst trinkt ihr {1}. ~m3
+{A}, imitiere eine Person aus der Runde. Wird sie in 20 Sekunden erkannt, trinkt sie {2}. Sonst du. ~m3 ~t20
+{A}, sprich 30 Sekunden ohne „ähm“ über Käsefondue. Jedes „ähm“ kostet {1}. ~t30
+{A}, buchstabiere „Silvesterfeuerwerk“ rückwärts. Beim ersten Fehler trinkst du {3}. ~s
+{A}, sag dreimal schnell „Fischers Fritz fischt frische Fische“. Versprecher kosten {2}.
+{A}, sag dreimal schnell „Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben“. Versprecher kosten {3}.
+{A}, tanz 15 Sekunden ohne Musik und mit ernstem Gesicht. Oder trink {3}. ~t15
+{A}, ruf eine Person an und wünsch ihr todernst frohe Ostern. Oder trink {3}.
+{A}, schick jemandem aus deinen Kontakten nur das Wort „Kartoffelsalat“. Oder trink {3}.
+{A}, zeig das älteste Foto auf deinem Handy und erzähl die Geschichte dazu. Oder trink {2}.
+{A}, zeig das peinlichste Selfie, das du freiwillig zeigst. Die Runde vergibt Noten. Verweigern kostet {3}.
+{A}, erzähl einen Witz. Lacht niemand, trinkst du {2}. Lacht jemand, trinkt diese Person {2}.
+{A}, verkauf der Runde dein Getränk in 20 Sekunden wie im Teleshopping. Wer es kaufen würde, trinkt {1}. Kauft niemand, trinkst du {3}. ~t20
+{A}, erkläre das Wort „Raclette“, ohne „Käse“, „Pfanne“ oder „Essen“ zu sagen. Sonst {2}. ~s
+{A}, erfinde sofort einen Trinkspruch, der sich reimt. Kein Reim, {3}. ~s
+{A}, nenne in 10 Sekunden sieben Länder, die mit einem Vokal anfangen. Sonst {2}. ~t10
+{A}, nenne in 10 Sekunden sechs Käsesorten. Sonst {2}. ~t10
+{A}, nenne in 15 Sekunden acht Tiere mit mehr als vier Buchstaben, ohne nachzudenken. Sonst {2}. ~t15
+{A}, geh wie ein Pinguin einmal um den Tisch. Oder trink {3}.
+{A}, balanciere einen Löffel auf der Nase, fünf Sekunden lang. Klappt es, verteilst du {3}. Sonst trinkst du {2}. ~t5
+{A}, wirf etwas Weiches in ein Ziel, das {B} bestimmt. Treffer: {B} trinkt {2}. Daneben: du trinkst {2}.
+{A}, schätze die Uhrzeit, ohne nachzusehen. Pro volle fünf Minuten Abweichung trinkst du einen Schluck, höchstens {3}.
+{A}, schließ die Augen. Welche Farbe hat das Oberteil von {B}? Falsch kostet {3}.
+{A}, wie viele Tage hatte dieser Dezember bisher? Falsche Antwort oder langes Zögern: {2}. ~t5 ~s
+{A}, sag das Alphabet rückwärts ab M auf. Beim Fehler trinkst du {2}.
+{A}, komplimentiere {B} 15 Sekunden am Stück. Bei der ersten Pause trinkst du {2}. ~t15
+{A}, erzähl deinen Tag als Horrorfilm-Trailer. 20 Sekunden, oder {3}. ~t20
+{A}, spiel ohne Worte einen Film vor. Wird er in 30 Sekunden erraten, trinken alle anderen {2}. Sonst trinkst du {3}. ~t30
+{A}, summ einen Weihnachtshit. Wer ihn zuerst errät, verteilt {2}. Errät ihn niemand, trinkst du {2}.
+Stimmt ab: Wer schläft heute vor Mitternacht fast ein? Die Person trinkt {3} zum Wachwerden. ~m3 ~s
+Stimmt ab: Wer bricht seinen Vorsatz als Erstes? Die Person trinkt {3}. ~m3 ~s
+Stimmt ab: Wer würde eine Woche ohne Handy nicht überleben? Die Person trinkt {2}. ~m3
+Stimmt ab: Wer wäre in einer Zombie-Apokalypse zuerst weg? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer kommt immer zu spät? Die Person trinkt {2}. ~m3
+Stimmt ab: Wer kocht am schlechtesten? Die Person trinkt {2}, die beste Köchin oder der beste Koch verteilt {2}. ~m3
+Stimmt ab: Wer hat heute das beste Outfit? Die Person verteilt {3}. ~m3 ~s
+Stimmt ab: Wer redet am meisten? Die Person schweigt bis zur nächsten Karte oder trinkt {3}. ~m3
+Stimmt ab: Wer würde bei einer Quizshow die einfachste Frage vergeigen? Die Person trinkt {2}. ~m3
+Alle zeigen auf 3 auf die Person mit der lautesten Lache. Pro Finger, der auf dich zeigt, trinkst du einen Schluck, höchstens {3}. ~m3
+Alle heben die Hand. Wer sie zuletzt oben hat, trinkt {2}.
+Alle fassen etwas Goldenes an. Wer als Letztes etwas findet, trinkt {3}. ~s
+Alle stehen auf. Wer zuletzt steht, trinkt {3}.
+Alle halten die Luft an. Wer zuerst atmet, trinkt {2}. Bitte ehrlich bleiben.
+Alle, die dieses Jahr ein Fitnessstudio bezahlt und kaum besucht haben, trinken {3}. ~s
+Alle, die heute schon ihr Handy laden mussten, trinken {2}.
+Alle, die ihren Vorsatz vom letzten Silvester gebrochen haben, trinken {3}. ~s
+Alle, die dieses Jahr umgezogen sind oder den Job gewechselt haben, trinken {2}. ~s
+Alle, die mehr als 20 ungelesene Nachrichten haben, trinken {3}.
+Alle, die heute etwas Neues tragen, trinken {2}. ~s
+Reihum: Nennt etwas, das glitzert. Wer stockt oder wiederholt, trinkt {2}. {A} fängt an. ~s
+Reihum: Nennt Filme mit einer Zahl im Titel. Wer stockt, trinkt {2}. {A} fängt an.
+Reihum: Zählt gemeinsam bis 20. Bei jeder Zahl mit 3 oder durch 3 teilbar klatscht ihr. Fehler kosten {2}. {A} fängt an.
+Reihum: Ein Wort pro Person, zusammen wird es eine Geschichte. Wer sie ruiniert, trinkt {2}. {A} fängt an.
+Reihum: Nennt etwas, das dieses Jahr passiert ist. Wer nichts mehr weiß, trinkt {3}. {A} fängt an. ~s
+Reihum: „Ich packe meinen Koffer“ für die perfekte Silvesterparty. Wer etwas vergisst, trinkt {3}. {A} fängt an. ~s
+La-Ola-Welle, drei Runden im Kreis, immer schneller. Wer sie unterbricht, trinkt {2}. {A} startet. ~m3
+Kategorie nach Wahl: {A} nennt eine, alle antworten reihum. Wer stockt, trinkt {3}.
+{A}, was war dein bester Moment dieses Jahr? Ehrlich erzählen und {3} verteilen. Oder ausweichen und {3} trinken. ~s
+`,
+frech: `
+Alle flüstern ab jetzt wie bei einem schmutzigen Geheimnis. Wer laut wird, trinkt {2}. ~r5|sprache|Ihr dürft wieder normal laut reden.
+{A} ist beleidigt und antwortet auf alles mit „Mir doch egal“. Jede andere Antwort kostet {2}. ~r5|sprache|{A} darf wieder nett sein.
+{A} ist Fragemeister. Wer {A} eine Frage beantwortet, trinkt {2}. ~r6|wort|{A} ist nicht mehr Fragemeister.
+Wer „trinken“ oder „Schluck“ sagt, trinkt {2}. Vorlesen zählt nicht. ~r6|wort|„Trinken“ und „Schluck“ sind wieder erlaubt.
+{A} und {B} dürfen sich nicht ansehen. Jeder Blickkontakt kostet beide {1}. ~r5|paar|{A} und {B} dürfen sich wieder in die Augen schauen.
+{A} ist Butler und schenkt allen nach. Wer sich selbst einschenkt, trinkt {2} extra. ~r6|dienst|{A} hat Feierabend als Butler.
+Schimpfwörter sind verboten. Jedes kostet {2}. ~r6|wort|Ihr dürft wieder fluchen.
+Alle siezen sich. Wer jemanden duzt, trinkt {2}. ~r5|wort|Ihr dürft euch wieder duzen.
+{A} darf nicht lachen. Jedes Lachen kostet {2}. Der Rest gibt sein Bestes. ~r4|lachen|{A} darf wieder lachen.
+Handys liegen gestapelt in der Mitte, dieses ausgenommen. Wer zuerst zugreift, trinkt {3}. ~r8|handy|Der Handystapel ist aufgelöst.
+{A}, lies deine letzte gesendete Nachricht laut vor oder trink {3}.
+{A}, lies deine letzten drei Suchanfragen vor oder trink {3}.
+{A}, lass {B} zehn Sekunden durch deine Fotogalerie scrollen oder trink {3}. ~t10
+{A}, zeig deine Bildschirmzeit von gestern. Mehr als fünf Stunden: {2}. Weigerung: {3}.
+{A}, welche Lüge hast du dieses Jahr am häufigsten erzählt? Antworte oder trink {3}. ~s
+{A}, was hast du über {B} gedacht, als ihr euch kennengelernt habt? Ehrlich oder {3}.
+{A}, welche Eigenschaft von {B} nervt am meisten? Ehrlich oder {3}.
+{A}, mit wem hier würdest du niemals zusammenwohnen? Antworte oder trink {3}. ~m3
+{A}, wen hier würdest du anrufen, wenn du eine Leiche verstecken müsstest? Diese Person trinkt {2} mit dir. ~m3
+{A}, was war dein peinlichster Moment dieses Jahr? Erzähl ihn oder trink {3}. ~s
+{A}, wofür hast du dieses Jahr am sinnlosesten Geld ausgegeben? Betrag nennen oder {3} trinken. ~s
+{A}, wann hast du zuletzt eine Krankheit vorgetäuscht? Erzähl es oder trink {3}.
+{A}, welches Geschenk zu Weihnachten war eine Enttäuschung? Raus damit oder {3}. ~s
+{A}, welchen Kontakt müsstest du längst löschen? Vorname reicht. Sonst {3}.
+{A}, welches Gerücht über dich stimmt? Antworte oder trink {3}.
+{A}, wann hast du zuletzt nüchtern etwas so richtig vermasselt? Geschichte oder {3}.
+{A}, nenne den schlechtesten Musikgeschmack in der Runde. Die Person darf dir {2} geben. ~m3
+{A}, beschreib {B} in drei Wörtern. Eins davon muss gemein sein. Sonst {3}.
+{A}, imitiere {B}, bis jemand lacht. Schaffst du es nicht in 20 Sekunden, trinkst du {3}. ~t20
+{A}, halte eine 20-sekündige Grabrede auf den guten Ruf von {B}. Oder trink {3}. ~t20
+{A}, schreib deiner Mutter oder deinem Vater „Ich muss dir was beichten“ und löse es erst in drei Karten auf. Oder trink {3}.
+{A}, {B} darf eine harmlose Nachricht an einen Kontakt deiner Wahl diktieren. Abschicken oder {3} trinken.
+{A}, stell für die nächste halbe Stunde ein Profilbild ein, das {B} aussucht. Oder trink {3}.
+{A}, ruf jemanden an und sing „Happy Birthday“, obwohl niemand Geburtstag hat. Oder trink {3}.
+{A}, lies die letzte Sprachnachricht vor, als wäre sie ein Drama auf der Bühne. Oder trink {3}.
+{A}, zeig deinen letzten Onlinekauf oder trink {3}.
+{A}, lass die Runde deine Frisur neu stylen. Bleibt bis zur nächsten Wasserrunde so. Oder trink {3}.
+{A}, twerke, moonwalke oder floss zehn Sekunden. Oder trink {3}. ~t10
+{A}, mach {B} so übertrieben Komplimente, dass jemand rot wird. Klappt es, trinkt {B} {2}. Sonst du. ~t20
+{A}, tausch ein Kleidungsstück oder Accessoire mit {B}. Wer sich weigert, trinkt {3}.
+{A}, rede 20 Sekunden mit einem Gegenstand, als hättet ihr gerade Schluss gemacht. Oder trink {3}. ~t20
+{A}, gestehe etwas. Die Runde entscheidet, ob es peinlich genug ist. Wenn nicht: {3}.
+{A}, erzähl zwei Wahrheiten und eine Lüge. Wer falsch tippt, trinkt {2}. Liegen alle richtig, trinkst du {3}.
+{A} und {B}: Beleidigt euch abwechselnd so kreativ wie möglich, ohne Schimpfwörter. Wer lacht, trinkt {3}.
+{A} und {B}: Starrduell, aber die anderen dürfen stören. Wer lacht, trinkt {3}. ~m3
+{A} und {B}: Wer hat mehr ungelesene Nachrichten? Diese Person trinkt {2}.
+{A} und {B}: Wer hat den niedrigeren Akkustand? Diese Person trinkt {3}.
+{A} und {B}: Diskutiert, wer von euch die schlimmere Ex-Geschichte hat. Die Runde entscheidet, wer verliert, trinkt {2}. ~m3
+{A} und {B}: Nennt abwechselnd Ausreden, um eine Party früher zu verlassen. Wer stockt, trinkt {2}. ~s
+{A} und {B}: Nennt abwechselnd Dinge, die man nie zur Schwiegermutter sagt. Wer stockt, trinkt {3}.
+{A} und {B}: Beantwortet gleichzeitig, wer von euch der größere Chaot ist. Seid ihr uneinig, trinkt ihr beide {2}.
+{A} und {B}: Rap-Battle, jede Seite zwei Zeilen. Der Applaus entscheidet, wer verliert, trinkt {3}. ~m3
+Stimmt ab: Wer schreibt heute Nacht als Erstes dem oder der Ex? Die Person trinkt {3}. ~m3 ~s
+Stimmt ab: Wer hat den schlechtesten Geschmack bei Dates? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer würde seine Freunde für eine Million verraten? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer ist betrunken am anstrengendsten? Die Person trinkt ein Glas Wasser, alle anderen {2}. ~m3
+Stimmt ab: Wer schuldet hier jemandem noch Geld? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer stalkt am besten auf Social Media? Die Person trinkt {2} und verrät einen Trick. ~m3
+Stimmt ab: Wer hat sich dieses Jahr am meisten blamiert? Die Person trinkt {3}. ~m3 ~s
+Stimmt ab: Wer hat heute am längsten vor dem Spiegel gestanden? Die Person trinkt {2}. ~m3 ~s
+Stimmt ab: Wer würde im Dschungelcamp als Erstes heulen? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer tut nur so, als hätte er oder sie alles im Griff? Die Person trinkt {3}. ~m3
+Alle zeigen auf 3 auf die größte Dramaqueen. Pro Finger ein Schluck, höchstens {3}. ~m3
+Alle zeigen auf 3 auf die Person, die morgen den schlimmsten Kater hat. Sie trinkt jetzt ein Glas Wasser. ~m3 ~s
+Alle, die dieses Jahr jemanden geghostet haben, trinken {3}. ~s
+Alle, die schon einmal ein Geschenk weiterverschenkt haben, trinken {2}. Wurde es hier verschenkt, {3}. ~s
+Alle, die in dieser Runde schon über jemanden gelästert haben, trinken {3}. ~m3
+Alle, die schon einmal eine Nachricht an die falsche Person geschickt haben, trinken {2}. Beste Geschichte verteilt {3}.
+Alle, die heute schon im Handy ihre Ex-Person gesucht haben, trinken {3}. ~s
+Alle, die schon einmal auf einer Firmenfeier negativ aufgefallen sind, trinken {3}.
+Alle, die bei der Arbeit oder im Unterricht schon eingeschlafen sind, trinken {2}.
+Alle, die in den letzten 24 Stunden gelogen haben, trinken {2}. Wer nicht trinkt, lügt vermutlich gerade.
+Reihum: Nennt schlechte Anmachsprüche. Wer keinen mehr hat, trinkt {3}. {A} fängt an.
+Reihum: Nennt etwas, das man an Silvester bereut. Wer stockt, trinkt {2}. {A} fängt an. ~s
+Reihum: Jede Person nennt einen Vorsatz für die Person links von ihr. Der gemeinste gewinnt und verteilt {3}. {A} fängt an. ~m3 ~s
+Reihum: Nennt Gründe, warum {A} noch nicht berühmt ist. Wer stockt, trinkt {2}. ~m3
+Gerichtsverhandlung: {A} ist angeklagt, die Runde erfindet das Verbrechen. Überzeugt die Verteidigung nicht, {3}. ~t30 ~m3
+{A}, wem hier würdest du dein Handy entsperrt geben? Tu es für 15 Sekunden oder trink {3}. ~t15
+{A}, sag deinen Vorsatz fürs neue Jahr. Glaubt dir die Runde nicht, trinkst du {3}. ~s
+{A}, fass dein Liebesleben dieses Jahr in einem Filmtitel zusammen. Oder trink {3}. ~s
+`,
+ab18: `
+{A} flirtet mit jedem Satz. Wer dabei rot wird oder lacht, trinkt {2}. ~r5|sprache|{A} darf wieder ohne Flirten reden.
+Alle flüstern ab jetzt so verführerisch wie möglich. Normale Stimme kostet {2}. ~r5|sprache|Ihr dürft wieder normal reden.
+{A} und {B} sind ab jetzt ein Paar und nennen sich nur „Schatz“. Vergessen kostet {2}. ~r6|paar|{A} und {B} sind wieder getrennt.
+Hängt an jeden Satz „im Bett“. Wer es vergisst, trinkt {1}. ~r4|sprache|Schluss mit „im Bett“.
+{A} und {B} halten Händchen. Wer loslässt, trinkt {3}. Kein Interesse? Einfach überspringen. ~r4|hand|{A} und {B} dürfen loslassen.
+{A} ist Fragemeister für unanständige Fragen. Wer antwortet, trinkt {2}. ~r6|wort|{A} ist nicht mehr Fragemeister.
+„Sex“, „heiß“ und „nackt“ sind verboten. Jedes davon kostet {2}. ~r6|wort|Alle Wörter sind wieder erlaubt.
+Zwinkert {A} dir zu, trinkst du {1}. Wer zurückzwinkert, gibt den Schluck zurück. ~r6|geste|{A} hat ausgezwinkert.
+Vor jedem Trinken seht ihr jemandem tief in die Augen. Vergessen kostet {2}. ~r5|hand|Ihr dürft wieder ohne Blickkontakt trinken.
+Wer lacht, sobald etwas zweideutig klingt, trinkt {1}. {A} ist Schiedsrichter. ~r5|lachen|Ihr dürft wieder über alles lachen.
+{A}, wen hier würdest du um Mitternacht küssen? Antworte oder trink {3}. ~m3 ~s
+{A}, wann hattest du zuletzt Sex? Antworte oder trink {3}.
+{A}, was ist dein größter Abturner? Antworte oder trink {3}.
+{A}, was macht dich sofort schwach? Antworte oder trink {3}.
+{A}, wo war der ungewöhnlichste Ort, an dem du etwas mit jemandem hattest? Erzähl es oder trink {3}.
+{A}, welche Fantasie hast du noch niemandem hier erzählt? Raus damit oder {3}.
+{A}, wie viele Personen hast du dieses Jahr geküsst? Zahl nennen oder {3}. ~s
+{A}, was war dein schlimmstes Date? Drei Sätze oder {3}.
+{A}, was war dein peinlichster Moment im Bett? Erzähl ihn oder trink {3}.
+{A}, hattest du schon einmal etwas mit jemandem, dessen Namen du nicht wusstest? Antworte oder trink {3}.
+{A}, welche prominente Person dürfte heute Nacht klingeln? Antworte oder trink {2}.
+{A}, welcher Song läuft bei dir im Schlafzimmer? Sing eine Zeile oder trink {3}.
+{A}, lies deine letzte Flirtnachricht vor. Ohne Namen ist erlaubt. Oder trink {3}.
+{A}, zeig das heißeste Foto von dir, das du noch jugendfrei findest. Oder trink {3}.
+{A}, hast du schon einmal ein Nacktfoto verschickt? Ja oder nein, oder trink {3}.
+{A}, an wen hast du zuletzt vor dem Einschlafen gedacht? Antworte oder trink {3}.
+{A}, Licht an oder Licht aus? Begründe es überzeugend oder trink {2}.
+{A}, was war die schlechteste Ausrede, mit der du jemanden abserviert hast? Oder trink {3}.
+{A}, bereust du einen One-Night-Stand? Geschichte oder {3}.
+{A}, was würdest du beim ersten Date nie zugeben? Gib es jetzt zu oder trink {3}.
+{A}, nenne deinen Beziehungsstatus in Form eines Wetterberichts. Oder trink {2}.
+{A}, welcher Vorsatz fürs Liebesleben steht fürs neue Jahr? Ehrlich oder {3}. ~s
+{A}, bewerte dein Liebesleben dieses Jahr mit Sternen und einer kurzen Rezension. Oder trink {3}. ~s
+{A}, was würdest du heute Nacht nur tun, wenn es morgen niemand erfährt? Antworte oder trink {3}. ~s
+{A}, sag {B}, was an ihm oder ihr am attraktivsten ist. Oder trink {3}.
+{A}, flüstere {B} etwas Unanständiges ins Ohr. Wird {B} rot, trinkt {B} {2}. Weigerung kostet dich {3}.
+{A}, mach {B} mit dem schlechtesten Spruch an, den du kennst. Lacht {B}, trinkt {B} {3}. Sonst du.
+{A}, lies den nächstbesten Text in Sichtweite vor, als wäre er ein Erotikroman. Oder trink {3}.
+{A}, stöhne einmal so, als wäre es nur die Wärmflasche. Lacht die Runde, trinken alle anderen {2}. Weigerung: {3}.
+{A}, iss oder trink etwas so verführerisch wie möglich. Zehn Sekunden oder {3}. ~t10
+{A}, zieh ein Kleidungsstück deiner Wahl aus, Socken zählen. Oder trink {3}.
+{A}, tanz 15 Sekunden so, als würdest du dafür bezahlt. Oder trink {3}. ~t15
+{A}, {B} darf deine nächste Antwort in einer Dating-App oder an einen Flirt vorschlagen. Abschicken oder {3} trinken.
+{A}, erkläre „Kondom“, ohne „Sex“, „Verhütung“ oder „Gummi“ zu sagen. 20 Sekunden, sonst {2}. ~t20
+{A}, nenne in 10 Sekunden fünf Kosenamen, die wirklich jemand benutzt. Sonst {2}. ~t10
+{A}, mach eine Sexszene aus einem schlechten Film nach, nur mit Geräuschen. Oder trink {3}.
+{A}, beschreib dein letztes Mal nur mit einem Filmtitel. Oder trink {3}.
+{A}, massier {B} 20 Sekunden die Schultern, wenn {B} mag. Sonst trinkt ihr beide {2}. ~t20
+{A} und {B}: Schaut euch 20 Sekunden tief in die Augen. Wer lacht, trinkt {3}. ~t20
+{A} und {B}: Stoßt mit verschränkten Armen an und trinkt beide {2}. ~s
+{A} und {B}: Nennt abwechselnd Orte, an denen man Sex haben könnte. Wer stockt, trinkt {3}.
+{A} und {B}: Nennt abwechselnd Dinge, die man im Bett besser nicht sagt. Wer stockt, trinkt {3}.
+{A} und {B}: Spielt euer erstes Date nach. 30 Sekunden. Wer aus der Rolle fällt, trinkt {3}. ~t30
+{A} und {B}: Verrat auf 3 gleichzeitig: Wer flirtet besser? Uneinig heißt {2} für beide.
+{A} und {B}: Kuss auf die Wange, wenn ihr beide mögt. Sonst trinkt ihr beide {3}.
+{A} und {B}: Schätzt gegenseitig, wie lange der letzte Kuss her ist. Wer weiter danebenliegt, trinkt {2}.
+{A} und {B}: Macht euch abwechselnd Komplimente, jedes heißer als das davor. Wer aussteigt, trinkt {3}.
+Stimmt ab: Wer küsst heute Nacht noch jemanden? Die Person trinkt {2}. ~m3 ~s
+Stimmt ab: Wer hat die unanständigsten Gedanken? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer hätte am ehesten Sex auf einer Party? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer ist im Bett eher faul? Die Person trinkt {3} oder widerspricht überzeugend. ~m3
+Stimmt ab: Wer flirtet, ohne es zu merken? Die Person trinkt {2}. ~m3
+Stimmt ab: Wer hat die wildeste Vergangenheit? Die Person trinkt {3} oder erzählt etwas davon. ~m3
+Stimmt ab: Wer würde am ehesten auf einer Dating-Show landen? Die Person trinkt {3}. ~m3
+Stimmt ab: Wer hat dieses Jahr am meisten geflirtet? Die Person trinkt {3}. ~m3 ~s
+Stimmt ab: Welche zwei hier wären das heißeste Paar? Beide trinken {2} zusammen. ~m4
+Alle zeigen auf 3 auf die Person, die am besten küsst, geraten oder gewusst. Pro Finger ein Schluck, höchstens {3}. ~m3
+Alle, die schon einmal etwas mit jemandem aus dieser Runde hatten, trinken {3}. Ausreden zählen nicht. ~m3
+Alle, die schon einmal beim Sex erwischt wurden, trinken {3}. Beste Geschichte verteilt {3}.
+Alle, die dieses Jahr eine Dating-App installiert haben, trinken {2}. Wieder gelöscht und neu installiert: {3}. ~s
+Alle, die schon einmal den falschen Namen gesagt haben, trinken {3}.
+Alle, die gerade an jemand Bestimmtes denken, trinken {2}.
+Alle, die heute zu ihrer Unterwäsche extra etwas Rotes ausgesucht haben, verteilen {3}. Der Rest trinkt {1}. ~s
+Alle, die schon einmal ein Date nur wegen des Essens hatten, trinken {2}.
+Alle, die einer Ex-Person noch auf Social Media folgen, trinken {3}.
+Reihum: „Ich hab noch nie …“, aber nur unanständig. Wer es schon getan hat, trinkt {2}. {A} fängt an.
+Reihum: Nennt etwas, das beim ersten Date sofort zum Abbruch führt. Wer stockt, trinkt {2}. {A} fängt an.
+Reihum: Jede Person sagt ein Wort, zusammen wird es ein Erotikroman. Wer lacht, trinkt {2}. {A} fängt an.
+Reihum: Nennt Gegenstände in diesem Raum, die zweideutig klingen. Wer stockt, trinkt {2}. {A} fängt an.
+{A}, küss, heirate, meide: {B} sucht drei Promis aus, du verteilst. Weigerung kostet {3}.
+`};
+
+/* Shot-Karten: alle Töne, sehr selten. Immer gegen eine Aufgabe tauschbar. */
+const SHOTS = `
+{A}, dieser Shot gehört dir. Tausch: Sing stattdessen 20 Sekunden ein Lied, das {B} aussucht.
+{A} und {B}: ein Shot zusammen. Tausch: Tanzt 20 Sekunden miteinander, ohne zu lachen.
+{A}, trink einen Shot oder lass {B} eine Frage stellen, die du ehrlich beantworten musst.
+{A}, Shot auf das alte Jahr. Tausch: Halte ihm eine 20-sekündige Abschiedsrede.
+{A}, bestimm eine Person für einen Shot. Tausch für sie: zehn Kniebeugen, laut gezählt.
+Wer von {A} und {B} bei Schere, Stein, Papier verliert, bekommt einen Shot. Tausch: 15 Sekunden Hühnertanz.
+{A}, Shot oder Wahrheit: Was weiß hier noch niemand über dich?
+{A}, Shot auf deinen gebrochenen Vorsatz. Tausch: Mach 20 Sekunden Hampelmänner.
+`;
+
+/* MINISPIEL-INHALTE */
+const BOMB = {
+harmlos:'Dinge im Kühlschrank|Raclette-Zutaten|Getränke|Städte in Deutschland|Weihnachtslieder|Dinge aus Gold|Tiere im Zoo|Netflix-Serien|Wintersportarten|Süßigkeiten|Dinge in der Handtasche|Berühmte Paare|Pizzabeläge|Disney-Figuren|Dinge, die knallen|Vorsätze fürs neue Jahr'.split('|'),
+frech:'Ausreden fürs Zuspätkommen|Dinge, die man heimlich googelt|Gründe, Schluss zu machen|Peinliche Bands|Schimpfwörter, die Oma benutzt|Dinge, für die man sich morgen schämt|Schlechte Tattoo-Ideen|Promis, die nerven|Dinge, die man am Ex-Partner hasst|Jobs, die niemand will|Ausreden beim Chef|Dinge, die man betrunken bestellt|Schlechte Geschenke|Dinge, die auf Partys kaputtgehen'.split('|'),
+ab18:'Kosenamen|Orte für einen Quickie|Dinge auf dem Nachttisch|Abturner|Anmachsprüche|Filme mit heißen Szenen|Wörter für Sex|Dinge, die zweideutig klingen|Gründe für einen Korb|Promis, die man nicht wegschicken würde|Unterwäsche-Arten|Dinge, die man im Bett nicht sagt|Aphrodisierendes Essen|Lügen beim ersten Date'.split('|')};
+const PAIRS = `Sekt|Bier;Raclette|Fondue;Silvester|Geburtstag;Rakete|Wunderkerze;Kater|Erkältung;Küssen|Umarmen;Sauna|Schwimmbad;Hotel|Campingplatz;Taxi|Bus;Döner|Pizza;Zahnarzt|Friseur;Oma|Lehrerin;Ex|Chef;Skifahren|Schlittschuhlaufen;Kino|Theater;Netflix|YouTube;Hund|Katze;Strand|See;Hochzeit|Beerdigung;Tattoo|Piercing;Karaoke|Konzert;Bett|Sofa;Kaffee|Energydrink;Winter|Herbst;Clown|Zauberer;Fitnessstudio|Yogakurs`.split(';').map(p=>p.split('|'));
+const TERMS = {
+harmlos:'Feuerwerk|Bleigießen|Raclette|Schneemann|Pinguin|Dinner for One|Luftschlange|Toilettenpapier|Zahnbürste|Känguru|Harry Potter|Titanic|Spaghetti|Staubsauger|Weihnachtsmann|Dönerspieß|Rolltreppe|Waschbär|Helene Fischer|Kaugummi|Achterbahn|Mumie|Brezel|Regenschirm|Vampir|Heißluftballon|Gurkenglas|Faultier|Polonaise|Konfetti|Wackelpudding|Eiffelturm|Fernbedienung|Einhorn|Sektkorken|Schnarchen|Fahrschule|Karaoke|Socken|Kuckucksuhr|Limbo|Gartenzwerg|Dinosaurier|Mikrowelle|Schwiegermutter|Bademeister|Popcorn|Kartoffelsalat|Discokugel|Wecker'.split('|'),
+frech:'Kater|Blind Date|Steuererklärung|Filmriss|Lästern|Schwarzfahren|Betriebsfeier|Knutschfleck|Oberlehrer|Fremdschämen|Selfie-Stick|Ballermann|Rausschmeißer|Ausrede|Fettnäpfchen|Türsteher|Influencer|Seitensprung|Dramaqueen|Schnapsidee'.split('|'),
+ab18:'Kondom|One-Night-Stand|Strip-Poker|Handschellen|Tanga|Quickie|Massageöl|Dirty Talk|Freunde mit Vorzügen|FKK-Strand|Lapdance|Knutschen|Sexting|Morgenlatte|Wonderbra|Kamasutra|Walk of Shame|Reizwäsche|Vorspiel|Dating-App'.split('|')};
+
+/* ---------- Zustand ---------- */
+const $=s=>document.querySelector(s), app=$('#bild'), sheet=$('#blatt'), night=$('#nacht');
+const KEY='korkenknall1';
+const TONES={harmlos:['Harmlos','Lustig, für jede Runde','#1fe0c4'],frech:['Frech','Peinliche Fragen und Sticheleien','#ff8a1f'],ab18:['Ab 18','Flirten und Anzügliches, nur für Erwachsene','#ff5c93']};
+const SIPS={0:[0,1,2,3],1:[0,2,3,5]};           // Normal / Crashout
+const EVERY={mini:5,water:12,shot:[40,25]};      // Abstände in Karten
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,water:0,shot:0},n:0,live:0,hist:[],party:0});
+let S=fresh();
+const rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=id=>S.P.find(p=>p.id===id);
+const nm=id=>esc(P(id)?.name??'Jemand');
+const amount=l=>SIPS[S.crash][l];
+const sips=n=>n+(n===1?' Schluck':' Schlucke');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function load(d){
+  if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
+  if(d&&Array.isArray(d.P)){const f=fresh();S={...f,...d,set:{...f.set,...d.set}}}
+}
+
+/* ---------- Karten lesen ---------- */
+function parse(line){
+  const [t,...tags]=line.trim().split(/ ~/);const c={t,min:2};
+  for(const g of tags){
+    if(g[0]==='m')c.min=+g.slice(1);
+    else if(g[0]==='t')c.time=+g.slice(1);
+    else if(g[0]==='r'){const [r,k,e]=g.slice(1).split('|');c.r=+r;c.k=k;c.e=e}
+  }
+  if(/\{B\}/.test(t)&&!/^\{A\} und \{B\}/.test(t)&&!c.r)c.pair=1;
+  c.art=c.r?'Regel':/^Stimmt ab/.test(t)?'Abstimmung':/^\{A\} und \{B\}/.test(t)?'Duell':/^\{A\}/.test(t)?'Aufgabe':'Alle zusammen';
+  c.lv=Math.max(0,...[...t.matchAll(/\{([123])\}/g)].map(m=>+m[1]));
+  return c;
+}
+const DECK={};for(const k in CARDS)DECK[k]=CARDS[k].trim().split('\n').map(parse);
+const SHOT=SHOTS.trim().split('\n').map(parse);
+/* Namen gleichmäßig verteilen: wer am seltensten dran war, kommt zuerst */
+function pickPlayers(n){
+  const o=mix(S.P).sort((a,b)=>a.turns-b.turns).slice(0,n);
+  o.forEach(p=>p.turns++);return o.map(p=>p.id);
+}
+function fill(t,who){
+  return esc(t).replace(/\{([AB123])\}/g,(m,x)=>x>0?`<u>${sips(amount(x))}</u>`:`<u>${nm(who[x==='A'?0:1])}</u>`);
+}
+function drawCard(){
+  const all=DECK[S.tone], keys=S.rules.map(r=>r.k);
+  const ok=i=>{const c=all[i];return c&&c.min<=S.P.length&&!(c.r&&(S.rules.length>1||keys.includes(c.k)||S.lastRule))};
+  let d=S.deck[S.tone]||(S.deck[S.tone]=mix(all.keys()));
+  let at=d.findIndex(ok);
+  if(at<0){d=S.deck[S.tone]=mix(all.keys());at=d.findIndex(ok)}
+  const i=d.splice(at,1)[0],c=all[i];
+  S.lastRule=!!c.r;
+  return {k:'card',i,tone:S.tone,who:pickPlayers(/\{B\}/.test(c.t+(c.e||''))?2:/\{A\}/.test(c.t)?1:0),drank:[]};
+}
+const cardOf=x=>x.k==='shot'?SHOT[x.i]:DECK[x.tone][x.i];
+
+/* ---------- Ablauf ---------- */
+function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:[],rules:[],hist:[],n:0,since:{mini:0,water:0,shot:0},bag:[],lastRule:false});
+  S.P.forEach(p=>Object.assign(p,{sips:0,shots:0,wins:0,turns:0}));next(true)}
+function snap(){const {hist,set,party,...r}=S;S.hist=[...hist,JSON.stringify(r)].slice(-15)}
+function next(skip){
+  stop();if(S.cur)snap();
+  const c=S.cur;
+  if(c&&(c.k==='card'||c.k==='shot')&&!skip){
+    S.rules.forEach(r=>r.left--);
+    S.rules.filter(r=>r.left<1).forEach(r=>S.queue.push({k:'end',text:r.e,who:r.who}));
+    S.rules=S.rules.filter(r=>r.left>0);
+    const d=cardOf(c);
+    if(d.r)S.rules.push({t:d.t,k:d.k,e:d.e,left:d.r,who:c.who});
+    S.since.mini++;S.since.water++;S.since.shot++;S.n++;
+  }
+  if(S.queue.length)S.cur=S.queue.shift();
+  else if(S.since.water>=EVERY.water){S.since.water=0;S.cur={k:'water'}}
+  else if(S.since.mini>=EVERY.mini){S.since.mini=0;S.cur=newMini()}
+  else if(S.set.shots&&S.since.shot>=EVERY.shot[S.crash]){
+    S.since.shot=0;if(!S.shotDeck.length)S.shotDeck=mix(SHOT.keys());
+    const i=S.shotDeck.pop();S.cur={k:'shot',i,who:pickPlayers(/\{B\}/.test(SHOT[i].t)?2:1),drank:[]};
+  }else S.cur=drawCard();
+  draw(true);
+}
+function back(){
+  stop();const h=S.hist.pop();if(!h)return;
+  const {hist,set,party}=S;S={...JSON.parse(h),hist,set,party};draw(true);
+}
+function drink(id,n,f='sips'){const p=P(id);if(p)p[f]=Math.max(0,p[f]+n)}
+
+/* ---------- Ton: alles direkt im Browser erzeugt ---------- */
+let ac;
+function wake(){
+  if(S.set.sound){try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+  }catch{}}
+  if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.onrelease=()=>lock=null}).catch(()=>{});
+}
+let lock=null;
+function tone(f,d=.12,type='sine',v=.25,at=0,to){
+  if(!S.set.sound||!ac||ac.state!=='running')return;
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+function noise(d=.8,v=.6,cut=900,at=0){
+  if(!S.set.sound||!ac||ac.state!=='running')return;
+  const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=b;f.type='lowpass';f.frequency.value=cut;g.gain.value=v;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+at);
+}
+const snd={
+  tick:()=>tone(1100,.05,'square',.12), go:()=>tone(880,.25,'square',.3),
+  boom(){noise(1.3,1,700);tone(140,.9,'sine',.7,0,35)}, cork(){noise(.12,.6,2500);tone(300,.12,'sine',.5,0,900)},
+  yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.3,i*.09));noise(.9,.18,4500,.2)},
+  bad(){tone(300,.5,'sawtooth',.2,0,90)}, card:()=>noise(.07,.18,3000), end(){tone(784,.2,'triangle',.3);tone(523,.4,'triangle',.3,.2)}
+};
+
+/* ---------- Timer: stop() beendet alles, was gerade läuft ---------- */
+let jobs=[];
+const after=(ms,f)=>{const t=setTimeout(f,ms);jobs.push(()=>clearTimeout(t))};
+const each=(ms,f)=>{const t=setInterval(f,ms);jobs.push(()=>clearInterval(t));return()=>clearInterval(t)};
+let busy=false;                                    // läuft gerade ein Minispiel oder Karten-Timer?
+function stop(){jobs.forEach(f=>f());jobs=[];busy=false}
+
+/* ---------- Zeichnungen ---------- */
+const GLASS='<path d="M28 4h44c4 42-2 62-18 68v38h20v8H26v-8h20V72C30 66 24 46 28 4z"/>';
+const ART={
+  Aufgabe:`<svg viewBox="0 0 100 122">${GLASS}</svg>`,
+  Duell:`<svg viewBox="0 0 200 140"><g transform="rotate(18 50 60)">${GLASS}</g><g transform="translate(96 0) rotate(-18 50 60)">${GLASS}</g></svg>`,
+  Regel:'<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M50 2a48 48 0 1 0 0 96 48 48 0 0 0 0-96zm0 12a36 36 0 1 1 0 72 36 36 0 0 1 0-72zm-5 12h10v22l16 12-6 8-20-15z"/></svg>',
+  stern:'<svg viewBox="-50 -50 100 100">'+[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30})" d="M-3-14L0-${i%2?48:36} 3-14z"/>`).join('')+'</svg>',
+  water:'<svg viewBox="0 0 100 120"><path d="M50 2c22 34 38 52 38 76a38 38 0 0 1-76 0C12 54 28 36 50 2z"/></svg>'};
+ART.Abstimmung=ART['Alle zusammen']=ART.stern;
+const burst=(x,y,r,c,n=14)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="5" stroke-linecap="round">${[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n,q=i%2?r:r*.68;return`<path d="M${(Math.cos(a)*r*.3).toFixed(1)} ${(Math.sin(a)*r*.3).toFixed(1)}L${(Math.cos(a)*q).toFixed(1)} ${(Math.sin(a)*q).toFixed(1)}"/>`}).join('')}</g>`;
+const HERO=`<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#02120d"/><stop offset="1" stop-color="#0d4a39"/></linearGradient>
+<linearGradient id="g2"><stop stop-color="#2f9a6d"/><stop offset=".45" stop-color="#157050"/><stop offset="1" stop-color="#083d2c"/></linearGradient>
+<linearGradient id="g3"><stop stop-color="#ffe89a"/><stop offset=".5" stop-color="#f6c945"/><stop offset="1" stop-color="#b98412"/></linearGradient></defs>
+<path fill="url(#g1)" d="M0 0h400v440H0z"/>
+${burst(72,120,62,'#1fe0c4')}${burst(338,92,70,'#ff5c93',16)}${burst(356,268,38,'#ff8a1f',12)}${burst(34,276,30,'#f6c945',10)}
+<path fill="#031a14" d="M0 440v-70h26v-26h30v26h22v-52h34v40h30v-62l13-22 13 22v62h64v-34h36v34h20v-70h40v52h28v-24h44v124z"/>
+<g transform="rotate(14 200 300)">
+<path fill="#fff6dc" d="M186 116c-30-26-22-60-46-82 34 6 40 22 50 34 0-26-6-42 8-66 12 26 8 40 12 62 10-18 22-32 46-34-20 24-16 58-42 86z"/>
+<path fill="url(#g2)" d="M182 150h36v52c0 34 40 46 40 96v172H142V298c0-50 40-62 40-96z"/>
+<path fill="url(#g3)" d="M178 122h44v78c0 10 6 20 12 28h-68c6-8 12-18 12-28z"/><path fill="#ffe89a" d="M174 114h52v16h-52z"/>
+<path fill="#a8e8c8" opacity=".5" d="M154 300c0-24 10-36 20-50-6 22-8 36-8 60v120h-12z"/>
+<path fill="#fff6dc" d="M142 318h116v84H142z"/><path fill="#f6c945" d="M142 326h116v5H142zm0 63h116v5H142z"/>
+<g transform="translate(200 360) scale(.5)" fill="#05261d">${[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30})" d="M-3-12L0-${i%2?48:34} 3-12z"/>`).join('')}</g></g>
+<g transform="translate(266 34) rotate(38)"><path fill="#d9a25f" d="M-15-2h30l4 34h-38z"/><path fill="#b67c3c" d="M4-2h11l4 34H6z"/><path fill="#ecc083" d="M-20-20c0-12 40-12 40 0v18h-40z"/></g>
+<g fill="#ffe89a"><circle cx="150" cy="64" r="5"/><circle cx="292" cy="150" r="4"/><circle cx="120" cy="190" r="4"/><circle cx="226" cy="22" r="4"/><circle cx="312" cy="196" r="6"/><circle cx="94" cy="228" r="3"/></g></svg>`;
+const BOMBE='<svg class="bombe" viewBox="0 0 200 200" aria-hidden="true"><path d="M138 62c14-26 34-18 40-38" fill="none" stroke="#6b4a1c" stroke-width="9" stroke-linecap="round"/><path fill="#fff" d="M178 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><circle cx="94" cy="118" r="76" fill="#12100c"/><path fill="#3a332a" d="M44 100c4-24 20-38 42-42-16 14-24 26-26 46-2 10-18 8-16-4z"/><path fill="#12100c" d="M116 44l34 22-14 20-34-22z"/></svg>';
+const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 4 50 28 60 4 90 6 94 30c2 14-4 30-44 62z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4l36 46-36 46-36-46z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4c36 34 44 40 40 58-3 16-24 18-34 6 0 12 4 20 10 26H34c6-6 10-14 10-26-10 12-31 10-34-6C6 44 14 38 50 4z"/></svg>'];
+
+/* ---------- Bildschirme ---------- */
+function draw(anim){
+  save();
+  document.documentElement.style.setProperty('--ton',S.cur?.k==='water'?'#62c9ff':S.cur?.k==='shot'?'#f6c945':S.cur?.k==='end'?'#fff6dc':TONES[S.tone][2]);
+  if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='end')endView();else game(anim);
+}
+function home(){
+  app.innerHTML=`<section class="seite start"><div class="bild" style="flex-basis:${S.P.length>3?190:300}px">${HERO}</div><h1>Korkenknall</h1>
+  <p>${S.P.length<2?'Wer spielt mit? Tragt 2 bis 8 Namen ein.':'Tippt auf einen Namen, um ihn zu entfernen.'}</p>
+  ${nameForm()}
+  ${S.live?'<button class="gross" data-a="resume">Spiel fortsetzen</button><button class="leise" data-a="toTone">Neues Spiel</button>':`<button class="gross" data-a="toTone" ${S.P.length<2?'disabled':''}>Los geht’s</button>`}
+  <div class="zeile"><button class="leise" data-a="minis" ${S.P.length<2?'disabled':''}>Minispiele</button><button class="leise" data-a="settings">Einstellungen</button></div></section>`;
+}
+const nameForm=()=>`<form id="nf"><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done" ${S.P.length>7?'disabled':''}><button ${S.P.length>7?'disabled':''}>Dazu</button></form>
+  <p id="nerr" role="status" style="color:var(--gold);font-weight:700"></p><div class="namen">${S.P.map(p=>`<button data-a="del" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${esc(p.name)}<span>×</span></button>`).join('')}</div>`;
+function toneView(){
+  app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="home">Zurück</button><h1>Welcher Ton?</h1></header>
+  ${Object.entries(TONES).map(([k,t])=>`<button class="feld" style="background:${t[2]}" data-a="tone" data-v="${k}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</section>`;
+}
+function crashView(){
+  app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="toTone">Zurück</button><h1>Wie viel trinkt ihr?</h1><p style="margin-top:8px">Die Aufgaben sind gleich. Alles geht auch alkoholfrei, und jede Karte lässt sich überspringen. Für den Ton: Stummschalter aus, Lautstärke hoch.</p></header>
+  <button class="feld" style="background:${TONES[S.tone][2]}" data-a="crash" data-v="0"><b>Normal</b>1 bis 3 Schlucke pro Aufgabe, Shots sehr selten</button>
+  <button class="feld" style="background:#f6c945" data-a="crash" data-v="1"><b>Crashout</b>2 bis 5 Schlucke pro Aufgabe, Shots etwas öfter</button></section>`;
+}
+const chips=(on,label)=>S.set.score?`<div class="wer"><p>${label}</p><div>${S.P.map(p=>`<button data-a="drank" data-id="${p.id}" aria-pressed="${on.includes(p.id)}" class="${on.includes(p.id)?'an':''}">${esc(p.name)}</button>`).join('')}</div></div>`:'';
+const top_=()=>`<div class="kopf"><span>${TONES[S.tone][0]}, ${S.crash?'Crashout':'Normal'}</span><button data-a="menu">Menü</button></div><div id="uhr"></div>
+  <div class="regeln">${S.rules.map((r,i)=>`<button data-a="rule" data-i="${i}"><span>${fill(r.t,r.who).replace(/<\/?u>/g,'')}</span><em>noch ${r.left}</em></button>`).join('')}</div>`;
+const foot=(l='Weiter',skip=true)=>`<div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button>${skip?'<button data-a="skip">Überspringen</button>':''}<button class="weiter" data-a="next">${l}</button></div>`;
+function game(anim){
+  const c=S.cur;let b;
+  if(c.k==='mini')return miniIntro();
+  if(c.k==='water')b=`<div class="karte" data-a="next">${ART.water}<h2>Wasserrunde</h2><p class="text">Alle trinken ein Glas Wasser. Danach geht es weiter.</p></div>${foot('Ausgetrunken',false)}`;
+  else if(c.k==='end')b=`<div class="karte" data-a="next">${ART.Regel}<h2>Regel vorbei</h2><p class="text">${fill(c.text,c.who)}</p></div>${foot('Weiter',false)}`;
+  else{
+    const d=cardOf(c),shot=c.k==='shot';
+    b=`<div class="karte" data-a="next">${ART[shot?'Aufgabe':d.art]}${shot?'<h2>Shot-Karte</h2>':`<p class="art">${d.art}</p>`}
+    <p class="text ${d.t.length>125||S.rules.length>1?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
+    ${d.time?`<button class="uhr" data-a="timer" data-s="${d.time}">${d.time} Sekunden starten</button>`:''}</div>
+    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt? Antippen zählt ${sips(amount(d.lv))}.`):''}${foot()}`;
+  }
+  app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();
+  if(anim)c.k==='end'?snd.end():c.k==='shot'?snd.cork():snd.card();
+}
+function cardTimer(btn,s){
+  stop();busy=true;const end=performance.now()+s*1000;let last=s;btn.textContent=s;
+  each(100,()=>{const l=Math.max(0,Math.ceil((end-performance.now())/1000));if(l!==last){last=l;btn.textContent=l||'Zeit um';l?snd.tick():snd.boom()}if(!l)stop()});
+}
+function endView(){
+  const by=f=>[...S.P].sort((a,b)=>b[f]-a[f]),left=new Set(S.P.map(p=>p.id)),title={};
+  const give=(p,t)=>{if(p&&left.has(p.id)){title[p.id]=t;left.delete(p.id)}};
+  const s=by('sips'),w=by('wins');
+  if(s[0]?.sips)give(s[0],'Fass ohne Boden');
+  give(w.find(p=>p.wins&&left.has(p.id)),'Gewinnt sogar im Halbschlaf');
+  give(by('shots').find(p=>p.shots&&left.has(p.id)),'Shot-Magnet');
+  give(s.filter(p=>left.has(p.id)).pop(),'Fährt morgen Brötchen holen');
+  const rest=['Solide Leistung','Heimlich mitgetrunken?','Ausdauer mit Stil','Bester Nebencharakter','Immer dabei, nie schuld'];
+  S.P.forEach((p,i)=>give(p,rest[i%5]));
+  app.innerHTML=`<section class="seite"><h1 style="font-size:52px;color:var(--gold);margin:8px 0">Endstand</h1><p>${S.n} Karten gespielt.</p>
+  ${S.set.score?`<ul class="liste end" style="margin:14px 0">${s.map(p=>`<li><span>${esc(p.name)}<small>${title[p.id]}</small></span><span style="text-align:right;font-size:16px">${sips(p.sips)}<br>${p.shots?p.shots+(p.shots>1?' Shots, ':' Shot, '):''}${p.wins} ${p.wins===1?'Sieg':'Siege'}</span></li>`).join('')}</ul>`:''}
+  <div class="fuell"></div><button class="gross" data-a="toTone">Neue Runde</button><button class="leise" data-a="home">Zum Start</button></section>`;
+}
+/* Blätter über dem Spiel */
+const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
+const closeSheet=()=>{sheet.innerHTML='';draw()};
+const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+  <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
+  <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
+function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
+  <h2>Intensität</h2><div class="kachel">${['Normal','Crashout'].map((t,i)=>`<button data-a="setCrash" data-v="${i}" aria-pressed="${S.crash===i}" style="${S.crash===i?'background:var(--gold);color:var(--ink)':''}">${t}</button>`).join('')}</div>
+  <h2>Ton</h2><div class="kachel" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(TONES).map(([k,t])=>`<button data-a="setTone" data-v="${k}" aria-pressed="${S.tone===k}" style="${S.tone===k?`background:${t[2]};color:var(--ink)`:''}">${t[0]}</button>`).join('')}</div>
+  <button class="sek" data-a="settings">Einstellungen</button><button class="sek" data-a="finish">Spiel beenden und Endstand zeigen</button><div class="fuell"></div><button class="gross" data-a="close">Weiterspielen</button>`)}
+function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt es direkt.</p><div class="kachel">${Object.entries(MINI).map(([k,m])=>`<button data-a="one" data-v="${k}" ${S.P.length<(m.min||2)?'disabled':''}>${m.name}${S.P.length<(m.min||2)?'<br><small>ab 4 Leuten</small>':''}</button>`).join('')}</div><div class="fuell"></div><button class="gross" data-a="close">Zurück</button>`)}
+
+/* ---------- Minispiele ---------- */
+const MINI={
+  bombe:{name:'Zeitbombe',n:1,how:w=>`${w[0]} fängt an. Nennt etwas Passendes zur Kategorie und gebt das Handy schnell weiter. Bei wem es knallt, trinkt <u>${sips(amount(3))}</u>.`,run:bombe},
+  duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
+  rad:{name:'Glücksrad',n:1,how:w=>`${w[0]} dreht. Mal entscheidet das Rad, wen es trifft, mal, was passiert.`,run:rad},
+  karte:{name:'Höher oder tiefer',n:1,how:w=>`${w[0]} rät, ob die nächste Karte höher oder tiefer ist. Mit jedem Treffer steigt der Einsatz. Aussteigen heißt verteilen, falsch raten heißt trinken.`,run:hoeher},
+  stopp:{name:'Stopp bei 10',n:4,how:w=>`${w.join(', ')} ${w.length>1?'sind':'ist'} dran. Stoppt die Uhr bei genau 10 Sekunden. Ab Sekunde 3 seht ihr nichts mehr. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:stopp},
+  tipp:{name:'Tipp-Sprint',n:4,how:w=>`${w.join(', ')} sind dran. Wer tippt in 5 Sekunden am häufigsten? Mit den wenigsten Treffern trinkt man <u>${sips(amount(2))}</u>.`,run:tipp},
+  luegner:{name:'Lügner',n:8,min:4,how:()=>`Alle sehen geheim ein Wort, eine Person bekommt ein anderes und weiß es nicht. Beschreibt euer Wort reihum in einem Satz, dann stimmt ihr ab.`,run:luegner},
+  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy hochkant an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
+};
+function newMini(g){
+  if(!g){const can=k=>S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(can);if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
+  return {k:'mini',g,who:g==='luegner'?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
+}
+function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`}
+function miniIntro(){
+  stop();const c=S.cur;if(c.done)return result(...c.res);
+  if(c.who.some(id=>!P(id))||c.who.length<Math.min(MINI[c.g].n,2)||S.P.length<(MINI[c.g].min||2))S.cur=newMini(S.P.length<(MINI[c.g].min||2)?null:c.g);
+  const x=S.cur,m=MINI[x.g];
+  frame(`${top_()}<div class="karte">${ART.stern}<p class="art">Minispiel</p><h2>${m.name}</h2><p class="text lang">${m.how(x.who.map(nm))}</p></div><div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button><button data-a="skip">Überspringen</button><button class="weiter" data-a="play">Start</button></div>`,'neu');clock();
+}
+/* Ergebnis: verlierer trinken n, gewinner bekommen einen Sieg. Zählt automatisch. */
+function result(head,text,{lose=[],n=0,win=[]}={}){
+  stop();const c=S.cur;
+  if(!c.done){c.done=1;c.res=[head,text];lose.forEach(id=>drink(id,n));win.forEach(id=>drink(id,1,'wins'));save()}
+  frame(`${top_()}<div class="karte">${ART.stern}<h2>${head}</h2><p class="text">${text}</p></div><div class="unten"><button data-a="again">Nochmal</button><button class="weiter" data-a="${c.solo?'soloEnd':'next'}">Weiter</button></div>`,'neu');clock();
+}
+const u=t=>`<u>${t}</u>`;
+const area=(h,bg)=>{app.innerHTML=`<section class="seite spiel"><button class="flaeche" style="background:${bg||'var(--ton)'}">${h}</button></section>`;return $('.flaeche')};
+/* Handy weitergeben, dann f() */
+function pass(id,why,f,l='Bereit'){frame(`<div class="mitte"><p class="klein" style="font-weight:800">Handy an</p><h2 style="font-size:clamp(44px,14vw,62px)">${nm(id)}</h2><p style="font-weight:700">${why}</p></div><button class="gross" id="ok" style="background:var(--ink);color:var(--gold)">${l}</button>`);
+  const t=performance.now();$('#ok').onclick=()=>{if(performance.now()-t>350)f()}}
+
+function bombe(){
+  const list=BOMB[S.tone],cat=list[rnd(list.length)],total=14000+rnd(22000),t0=performance.now();busy=true;
+  frame(`<div class="mitte tickt">${BOMBE}<p style="font-weight:800">Nennt</p><h2 style="font-size:clamp(34px,10.5vw,48px)">${cat}</h2></div>`);
+  let tock=0;
+  each(60,()=>{const t=performance.now()-t0;
+    if(t>=total){stop();snd.boom();app.innerHTML='<section class="seite" style="background:#fff"></section>';
+      after(220,()=>{frame(`<div class="mitte"><h2 style="font-size:88px">Bumm!</h2><p class="text" style="font-weight:800;font-size:22px">Wer hatte das Handy?</p></div><div class="pick" style="margin-bottom:12px">${S.P.map(p=>`<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`);
+        document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>result('Bumm!',`${u(nm(+b.dataset.id))} trinkt ${u(sips(amount(3)))}.`,{lose:[+b.dataset.id],n:amount(3)}))});return}
+    if(t>tock){snd.tick();tock=t+Math.max(130,900*(1-t/total))}});
+}
+function duell(){
+  const [a,b]=S.cur.who;busy=true;let go=0,over=false;
+  app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1">${nm(b)}<br>Warten …</button><button class="haelfte unterh" data-w="0">${nm(a)}<br>Warten …</button></section>`;
+  const halves=document.querySelectorAll('.haelfte');
+  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.textContent='Jetzt!');snd.go()});
+  halves.forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;over=true;
+    const me=+h.dataset.w,early=!go,w=S.cur.who[early?1-me:me],l=S.cur.who[early?me:1-me],ms=Math.round(performance.now()-go);
+    early?snd.bad():snd.yay();
+    after(350,()=>result(early?'Zu früh!':`${nm(w)} gewinnt`,`${early?'':`Reaktion: ${ms} Millisekunden. `}${u(nm(l))} trinkt ${u(sips(amount(2)))}.`,{lose:[l],n:amount(2),win:[w]}))}));
+}
+function rad(){
+  const a=S.cur.who[0],names=Math.random()<.5;
+  const F=names?S.P.map(p=>[p.name,[p.id],amount(3),`${u(nm(p.id))} trinkt ${u(sips(amount(3)))}.`])
+   :[['Trinken',[a],amount(2),`${u(nm(a))} trinkt ${u(sips(amount(2)))}.`],['Verteilen',[],0,`${u(nm(a))} verteilt ${u(sips(amount(3)))}.`],['Alle',S.P.map(p=>p.id),amount(1),`Alle trinken ${u(sips(amount(1)))}.`],['Glück',[],0,`Nichts passiert. ${u(nm(a))} darf sich freuen.`],['Doppelt',[a],amount(2)*2,`${u(nm(a))} trinkt ${u(sips(amount(2)*2))}.`],['Andere',S.P.filter(p=>p.id!==a).map(p=>p.id),amount(2),`Alle außer ${u(nm(a))} trinken ${u(sips(amount(2)))}.`],['Wasser',[],0,`${u(nm(a))} trinkt ein Glas Wasser.`],['Tauschen',[],0,`${u(nm(a))} tauscht den Platz mit einer Person nach Wahl.`]];
+  const n=F.length,s=360/n,cols=['#05261d','#fff6dc','#f6c945','#d3122f'],xy=d=>{const r=(d-90)*Math.PI/180;return`${(100*Math.cos(r)).toFixed(2)} ${(100*Math.sin(r)).toFixed(2)}`};
+  frame(`${top_()}<div class="mitte"><h2 style="font-size:34px">${names?'Wen trifft es?':'Was passiert?'}</h2><div class="rad"><svg viewBox="-104 -104 208 208"><circle r="104" fill="#12100c"/>${F.map((f,i)=>{const ci=n%4===1&&i===n-1?1:i%4,big=n===2?'0 1 1':'0 0 1';return`<path fill="${cols[ci]}" d="M0 0L${xy(i*s)}A100 100 ${s>180?'0 1 1':'0 0 1'} ${xy((i+1)*s)}z"/><text transform="rotate(${i*s+s/2-90}) translate(92 0)" text-anchor="end" dominant-baseline="central" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="${ci===1||ci===2?'#12100c':'#fff6dc'}">${esc(f[0])}</text>`}).join('')}<circle r="12" fill="#12100c"/></svg></div></div><button class="gross" id="dreh" style="background:var(--ink);color:var(--gold)">Drehen</button>`);
+  $('#dreh').onclick=e=>{if(busy)return;busy=true;e.target.disabled=true;const i=rnd(n),off=(Math.random()-.5)*s*.7;
+    $('.rad svg').style.transform=`rotate(${360*6-(i*s+s/2)+off}deg)`;
+    for(let k=0,t=0;k<30;k++){t+=35+k*k*.28;after(t,snd.tick)}
+    after(4500,()=>{snd.yay();result(names?'Getroffen':F[i][0],F[i][3],{lose:F[i][1],n:F[i][2]})})};
+}
+function hoeher(){
+  const a=S.cur.who[0],max=S.crash?6:4,L=['2','3','4','5','6','7','8','9','10','B','D','K','A'];let pot=amount(1),streak=0;
+  const deck=mix([...Array(39).keys()]);let cur=deck.pop();
+  const face=c=>`<div class="spielkarte ${c%3<2?'rot':''}">${L[Math.floor(c/3)]}${SUIT[c%3]}</div>`;
+  const show=msg=>{frame(`${top_()}<div class="mitte"><p style="font-weight:800;font-size:19px">${msg}</p>${face(cur)}<p style="font-weight:800;font-size:19px">Einsatz: ${sips(pot)}</p></div><div class="zwei"><button data-d="1">Höher</button><button data-d="-1">Tiefer</button></div>${streak?`<button class="leise" id="raus">Aussteigen und ${sips(pot)} verteilen</button>`:'<div class="leise"></div>'}`);
+    document.querySelectorAll('.zwei button').forEach(b=>b.onclick=()=>guess(+b.dataset.d));if(streak)$('#raus').onclick=win};
+  const win=()=>{snd.yay();result('Stark!',`${u(nm(a))} verteilt ${u(sips(pot))}.`,{win:[a]})};
+  const guess=d=>{const nx=deck.pop(),q=Math.floor(nx/3)-Math.floor(cur/3);cur=nx;
+    if(!q)return show('Gleich hoch, zählt nicht. Nochmal!');
+    if(q*d>0){streak++;if(pot>=max){win();return}pot++;snd.go();show('Richtig! Weiter oder aussteigen?')}
+    else{snd.bad();busy=true;frame(`${top_()}<div class="mitte"><h2 style="font-size:52px">Daneben</h2>${face(cur)}</div>`);after(1300,()=>result('Daneben',`${u(nm(a))} trinkt ${u(sips(pot))}.`,{lose:[a],n:pot}))}};
+  show(`${nm(a)}, höher oder tiefer?`);
+}
+function ranking(rows,best,worst,n,h){ // rows: [id, Zahl, Text], sortiert von gut nach schlecht
+  const lose=rows.filter(r=>r[1]===rows[rows.length-1][1]).map(r=>r[0]),tie=lose.length===rows.length,w=rows.filter(r=>r[1]===rows[0][1]).map(r=>r[0]);
+  snd.yay();result(h,`<span class="liste" style="display:block">${rows.map(r=>`<span style="display:flex;justify-content:space-between"><span>${nm(r[0])}</span><span>${r[2]}</span></span>`).join('')}</span><br>${tie?'Gleichstand! Alle trinken':lose.map(x=>u(nm(x))).join(' und ')+(lose.length>1?' trinken':' trinkt')} ${u(sips(n))}.`,{lose,n,win:tie?[]:w});
+}
+function stopp(){
+  const ids=S.cur.who,rows=[];
+  const turn=i=>{if(i>=ids.length)return ranking(rows.sort((a,b)=>a[1]-b[1]),0,0,amount(3),'Zeit genommen');
+    pass(ids[i],'Tippe, wenn du glaubst, dass 10 Sekunden um sind.',()=>{
+      busy=true;const t0=performance.now(),el=area('<span class="riesig">0,0</span><span style="font-weight:800;font-size:20px">Tippen zum Stoppen</span>'),z=el.firstChild;
+      const off=each(50,()=>{const t=(performance.now()-t0)/1000;z.textContent=t<3?t.toFixed(1).replace('.',','):'?'});
+      el.addEventListener('pointerdown',e=>{e.preventDefault();const t=(performance.now()-t0)/1000;if(t<1||busy==='x')return;busy='x';off();
+        const f=t.toFixed(2);z.textContent=f.replace('.',',');z.style.fontSize='88px';el.lastChild.textContent=Math.abs(t-10)<.3?'Wahnsinn!':t<10?'Zu früh':'Zu spät';snd.go();
+        rows.push([ids[i],Math.round(Math.abs(t-10)*100),f.replace('.',',')+' s']);after(1700,()=>turn(i+1))});
+    },'Uhr starten')};turn(0);
+}
+function tipp(){
+  const ids=S.cur.who,rows=[];
+  const turn=i=>{if(i>=ids.length)return ranking(rows.sort((a,b)=>b[1]-a[1]),0,0,amount(2),'Ausgetippt');
+    pass(ids[i],'Tippe 5 Sekunden lang, so schnell du kannst. Die Zeit läuft ab dem ersten Tipp.',()=>{
+      let n=0,open=true;busy=true;const el=area('<span class="riesig">0</span><span style="font-weight:800;font-size:20px">Los!</span>');
+      el.addEventListener('pointerdown',e=>{e.preventDefault();if(!open)return;n++;el.firstChild.textContent=n;
+        if(n===1){const end=performance.now()+5000;each(100,()=>{const l=(end-performance.now())/1000;if(!open)return;
+          if(l<=0){open=false;snd.boom();el.lastChild.textContent='Stopp!';el.style.background='var(--gold)';rows.push([ids[i],n,n+' Tipps']);after(1500,()=>turn(i+1))}else el.lastChild.textContent=Math.ceil(l)+' Sekunden'})}});
+    })};turn(0);
+}
+function luegner(){
+  const ids=S.cur.who.filter(P),liar=ids[rnd(ids.length)],[w,x]=mix(PAIRS[rnd(PAIRS.length)]),first=ids[rnd(ids.length)];
+  const turn=i=>{if(i>=ids.length)return talk();
+    pass(ids[i],'Schau dir dein Wort allein an.',()=>{frame(`<div class="mitte"><p style="font-weight:800">Dein Wort</p><h2 style="font-size:clamp(38px,12vw,56px);overflow-wrap:anywhere">${ids[i]===liar?x:w}</h2><p style="font-weight:700">Merken, nicht verraten.</p></div><button class="gross" id="ok" style="background:var(--ink);color:var(--gold)">Verdecken</button>`);$('#ok').onclick=()=>turn(i+1)},'Wort zeigen')};
+  const talk=()=>{frame(`${top_()}<div class="karte"><h2>Wer lügt?</h2><p class="text lang">${u(nm(first))} fängt an. Beschreibt euer Wort reihum in einem Satz, zwei Runden lang. Zeigt dann auf 3 auf die verdächtige Person und tippt sie hier an.</p></div><div class="pick" style="margin-bottom:12px">${ids.map(id=>`<button data-id="${id}">${nm(id)}</button>`).join('')}</div>`);
+    document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const hit=+b.dataset.id===liar,o=ids.filter(i=>i!==liar),t=`${u(nm(liar))} hatte „${x}“, alle anderen „${w}“. `;hit?snd.yay():snd.bad();
+      result(hit?'Erwischt!':'Falsch geraten',t+(hit?`${nm(liar)} trinkt ${u(sips(amount(3)))}.`:`Alle außer ${nm(liar)} trinken ${u(sips(amount(2)))}.`),hit?{lose:[liar],n:amount(3)}:{lose:o,n:amount(2),win:[liar]})})};
+  turn(0);
+}
+function stirn(){
+  const a=S.cur.who[0],words=mix(S.tone==='harmlos'?TERMS.harmlos:[...TERMS[S.tone],...mix(TERMS.harmlos).slice(0,20)]);let n=0,i=0;
+  pass(a,'Handy an die Stirn, Bildschirm zu den anderen. Drei Sekunden nach dem Start geht es los.',()=>{busy=true;let c=3;
+    frame('<div class="mitte"><span class="riesig" id="c">3</span></div>');snd.tick();
+    const off=each(1000,()=>{if(--c){$('#c').textContent=c;snd.tick()}else{off();snd.go();run()}});
+    const run=()=>{const end=performance.now()+45000;let last=45,lastTap=0;
+      frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`);
+      const word=()=>$('#w').textContent=words[i++%words.length],tap=ok=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;if(ok){n++;snd.go()}else snd.tick();word()};
+      $('#ja').onclick=()=>tap(1);$('#nein').onclick=()=>tap(0);word();
+      each(100,()=>{const l=Math.ceil((end-performance.now())/1000);if(l!==last&&l>=0){last=l;$('#z').textContent=l;if(l<6)snd.tick()}
+        if(l<=0){const ok=n>4;ok?snd.yay():snd.boom();result(n+(n===1?' Treffer':' Treffer'),ok?`${u(nm(a))} verteilt ${u(sips(amount(3)))}.`:`${u(nm(a))} trinkt ${u(sips(amount(3)))}.`,ok?{win:[a]}:{lose:[a],n:amount(3)})}})};
+  },'Start');
+}
+
+/* ---------- Mitternacht ---------- */
+let test=0,nightOn='',raf=0,hidden=0;
+const target=()=>{if(test)return test;const d=new Date();return d.getMonth()===11&&d.getDate()===31?+new Date(d.getFullYear()+1,0,1):d.getMonth()===0&&d.getDate()===1&&d.getHours()===0&&d.getMinutes()<5?+new Date(d.getFullYear(),0,1):0};
+function clock(){const e=$('#uhr'),t=target(),l=t?Math.ceil((t-Date.now())/1000):0;if(!e)return;
+  const h=S.set.countdown&&!test&&l>0&&l<=600?`Noch ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')} bis Mitternacht`:'';
+  if(e.textContent!==h){e.textContent=h;e.className=h?'anstoss':''}}
+function midnight(){
+  clock();const t=target();if(!t||(!S.set.countdown&&!test))return;
+  const l=Math.ceil((t-Date.now())/1000);if(l>0&&hidden===t)return;
+  const y=test?new Date().getFullYear()+(new Date().getMonth()===11?1:0):new Date(t).getFullYear();
+  if(l>60||(!test&&S.party===y)&&l<=0)return;
+  if(!nightOn){nightOn='zahl';if(busy&&S.screen==='game'){stop();miniOrCard()}
+    night.className='da';night.innerHTML='<p style="font-size:21px;font-weight:800">Gläser füllen, gleich ist es so weit</p><div class="zahl"></div><button class="leise" data-a="nightOff">Ausblenden</button>'}
+  if(l>0){const z=night.querySelector('.zahl');if(z&&z.textContent!==String(l)){z.textContent=l;if(l<=10)snd.go();else snd.tick()}}
+  else if(nightOn==='zahl'){nightOn='party';if(!test){S.party=y;save()}snd.boom();snd.yay();
+    night.innerHTML=`<canvas></canvas><h1>Frohes neues Jahr ${y}!</h1><p style="font-size:20px;font-weight:700;margin-top:14px">Alle stoßen an und schauen sich dabei in die Augen.</p><button class="gross" data-a="nightOff">Weiterspielen</button>`;fireworks()}
+}
+const miniOrCard=()=>{S.screen==='game'&&draw()};
+function nightOff(){hidden=test?0:target();test=0;nightOn='';cancelAnimationFrame(raf);night.className='';night.innerHTML=''}
+function fireworks(){
+  const c=night.querySelector('canvas'),r=Math.min(devicePixelRatio||1,2),W=c.width=c.clientWidth*r,H=c.height=c.clientHeight*r,g=c.getContext('2d'),col=['#f6c945','#1fe0c4','#ff5c93','#ff8a1f','#fff6dc'];
+  let ps=[],nextAt=0,last=performance.now(),booms=0;
+  const f=now=>{const d=Math.min(40,now-last)/16;last=now;
+    if(now>nextAt){nextAt=now+350+rnd(550);const x=W*(.12+Math.random()*.76),y=H*(.08+Math.random()*.5),k=col[rnd(5)],sp=(2.4+Math.random()*2.4)*r;
+      for(let i=0;i<46;i++){const a=i/46*6.283,q=sp*(i%2?1:.62);ps.push({x,y,a:Math.cos(a)*q,b:Math.sin(a)*q,l:1,k})}
+      if(booms++<25)noise(.6,.3,600)}
+    g.clearRect(0,0,W,H);g.lineCap='round';g.lineWidth=2.6*r;
+    ps=ps.filter(p=>p.l>0);for(const p of ps){p.x+=p.a*d;p.y+=p.b*d;p.a*=.975;p.b=p.b*.975+.035*r*d;p.l-=.013*d;g.globalAlpha=Math.max(0,p.l);g.strokeStyle=p.k;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.a*5,p.y-p.b*5);g.stroke()}
+    raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);
+}
+
+/* ---------- Bedienung ---------- */
+function refreshNames(){sheet.innerHTML?menu():draw()}
+let lastNext=0;
+const act={
+  home(){S.screen='home';draw()},toTone(){S.screen='tone';draw()},resume(){S.screen='game';draw()},
+  tone(d){S.tone=d.v;S.screen='crash';draw()},crash(d){S.crash=+d.v;snd.cork();startGame()},
+  next(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next()},skip(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next(true)},back,
+  menu,settings,minis,close(){closeSheet()},toggle(d){S.set[d.k]=S.set[d.k]?0:1;save();settings()},
+  setCrash(d){S.crash=+d.v;save();menu()},setTone(d){S.tone=d.v;save();menu()},
+  finish(){sheet.innerHTML='';S.screen='end';S.live=0;S.rules=[];draw();snd.yay()},
+  rule(d){const r=S.rules[d.i];showSheet(`<h1>Aktive Regel</h1><p style="font-size:24px;font-weight:800;line-height:1.25">${fill(r.t,r.who).replace(/<\/?u>/g,'')}</p><p>Noch ${r.left} ${r.left===1?'Karte':'Karten'}. Danach sagt euch die App Bescheid.</p><div class="fuell"></div><button class="sek" data-a="ruleOff" data-i="${d.i}">Regel vorzeitig beenden</button><button class="gross" data-a="close">Weiterspielen</button>`)},
+  ruleOff(d){S.rules.splice(d.i,1);closeSheet()},
+  drank(d){const c=S.cur,id=+d.id,on=c.drank.includes(id),shot=c.k==='shot',n=shot?1:amount(cardOf(c).lv);
+    drink(id,on?-n:n,shot?'shots':'sips');c.drank=on?c.drank.filter(x=>x!==id):[...c.drank,id];save();
+    const b=document.querySelector(`.wer [data-id="${id}"]`);b.classList.toggle('an',!on);b.setAttribute('aria-pressed',!on);snd.tick()},
+  timer(d,b){busy?0:cardTimer(b,+d.s)},
+  play(){stop();MINI[S.cur.g].run()},again(){const c=S.cur;S.cur={...newMini(c.g),solo:c.solo,keep:c.keep};draw()},
+  one(d){const keep=S.live?S.keep??JSON.stringify(S.cur):null;S.keep=keep;S.cur={...newMini(d.v),solo:1};S.P.forEach(p=>{p.sips??=0;p.shots??=0;p.wins??=0});S.hist=S.live?S.hist:[];sheet.innerHTML='';S.screen='game';draw()},
+  soloEnd(){soloEnd()},
+  del(d){const id=+d.id;if(S.live&&S.P.length<3){$('#nerr').textContent='Mindestens zwei Leute müssen mitspielen.';return}
+    S.P=S.P.filter(p=>p.id!==id);S.rules=S.rules.filter(r=>!r.who.includes(id));S.queue=S.queue.filter(q=>!q.who?.includes(id));S.hist=[];
+    if(S.live&&S.cur?.k==='card'&&S.cur.who.includes(id))S.cur=drawCard();
+    if(S.live&&S.cur?.k==='shot'&&S.cur.who.includes(id))S.cur=drawCard();
+    save();refreshNames()},
+  testSound(){wake();snd.yay()},testNight(){test=Date.now()+10000;midnight()},nightOff
+};
+function soloEnd(){stop();S.cur=S.keep?JSON.parse(S.keep):null;S.keep=null;S.screen='home';draw();minis()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');wake();if(!b||b.disabled)return;
+  if((b.dataset.a==='skip'||b.dataset.a==='back')&&S.cur?.solo)return soloEnd();
+  act[b.dataset.a](b.dataset,b)});
+document.addEventListener('submit',e=>{e.preventDefault();const i=$('#name'),v=i.value.trim();if(!v)return;
+  if(S.P.some(p=>p.name.toLowerCase()===v.toLowerCase())){$('#nerr').textContent='Den Namen gibt es schon.';return}
+  const min=S.P.length?Math.min(...S.P.map(p=>p.turns||0)):0;
+  S.P.push({id:1+Math.max(0,...S.P.map(p=>p.id)),name:v,sips:0,shots:0,wins:0,turns:min});S.hist=[];save();refreshNames();$('#name').focus()});
+for(const t of['gesturestart','dblclick','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(busy&&S.screen==='game'&&!sheet.innerHTML)draw(),stop()}else midnight()});
+function boot(d){load(d);if(S.screen==='game'&&!S.cur)S.screen='home';draw();setInterval(midnight,100)}
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d?.P?d:null));else boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

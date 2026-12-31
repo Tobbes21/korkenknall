@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Korkenknall</title>
+<meta name="claude:search" content="Trinkspiel-App für Silvester auf dem iPhone, auf Deutsch. Namen eingeben, Ton und Intensität wählen, dann Aufgabenkarten und acht Minispiele spielen, mit Mitternachts-Countdown, Punktestand und Sounds. Flaschengrün mit Gold und knalligen Karten. Partyspiel ähnlich wie Picolo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Korkenknall">
+<meta name="theme-color" content="#05261d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{--glas:#05261d;--glas2:#0c3b2e;--gold:#f6c945;--ink:#12100c;--hell:#fff6dc;--ton:#1fe0c4;
+--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--dis:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:var(--glas);color:var(--hell);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
+h1,h2{font-family:var(--dis);font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+p{margin:0}
+#app{position:fixed;inset:0;max-width:520px;margin:auto}
+.seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gross{min-height:60px;border-radius:18px;background:var(--gold);color:var(--ink);font:400 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
+.gross:active,.zwei button:active{transform:scale(.97)}
+.gross:disabled{opacity:.4}
+.leise{min-height:48px;font-weight:700;padding:0 12px;flex:none}
+.zeile{display:flex;gap:10px;align-items:center}.zeile>*{flex:1}
+.fuell{flex:1}
+/* Start */
+.bild{margin:calc(-14px - var(--o)) -18px 0;flex:1 0 300px;max-height:470px;position:relative;overflow:hidden}
+.bild svg{position:absolute;inset:0;width:100%;height:100%}
+.start h1{font-size:clamp(46px,14.5vw,68px);color:var(--gold);margin:-8px 0 6px}
+.namen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.namen button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--glas2);font-weight:700}
+.namen button span{color:var(--gold);margin-left:8px}
+form{display:flex;gap:8px;margin:14px 0 0}
+form input{flex:1;min-height:52px;border-radius:14px;border:2px solid #39705f;background:#031a14;padding:0 14px;font-size:17px}
+form input::placeholder{color:#9fc2b5}
+form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weight:800}
+/* Auswahl */
+.wahl{padding:0;gap:0;overflow:hidden}
+.wahl header{padding:calc(var(--o) + 12px) 18px 18px}
+.wahl h1{font-size:38px;color:var(--gold)}
+.feld{flex:1;text-align:left;color:var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.feld b{font:400 clamp(38px,12vw,52px)/1 var(--dis)}.feld:last-child{padding-bottom:calc(var(--u) + 22px)}
+.feld:active{filter:brightness(1.1)}
+/* Spiel */
+.spiel{background:var(--ton);color:var(--ink);padding-inline:16px;overflow:hidden}
+.kopf{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:800;flex:none}
+.kopf button{min-height:44px;min-width:44px;font-weight:800}
+.regeln{display:flex;flex-direction:column;gap:6px;flex:none}
+.regeln button{background:var(--ink);color:var(--hell);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.25;text-align:left;display:flex;gap:10px;justify-content:space-between;min-height:44px;align-items:center}
+.regeln span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.regeln em{font-style:normal;color:var(--gold);flex:none}
+.karte{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:10px 2px;overflow:hidden;min-height:0}
+.karte>svg{position:absolute;right:-40px;bottom:-34px;width:230px;opacity:.13;pointer-events:none}
+.karte .art{font-weight:800;font-size:17px}
+.karte .text{font-weight:800;font-size:clamp(24px,7.4vw,33px);line-height:1.17;letter-spacing:-.015em;text-wrap:pretty;position:relative}
+.karte .text.lang{font-size:clamp(21px,6.2vw,27px)}
+.karte .text u{text-decoration:none;box-shadow:inset 0 -.32em rgba(255,255,255,.5)}
+.karte h2{font-size:clamp(44px,14vw,62px)}
+.karte .klein{font-weight:700;font-size:17px;position:relative}
+.neu .karte>*:not(svg){animation:rein .28s cubic-bezier(.2,1.3,.5,1) backwards}
+@keyframes rein{from{transform:translateX(46px) rotate(1.5deg);opacity:0}}
+.uhr{align-self:flex-start;min-height:52px;border-radius:26px;background:var(--ink);color:var(--gold);padding:0 22px;font:400 22px var(--dis);position:relative;z-index:1}
+.wer{flex:none;padding:8px 0 10px}.wer p{font-size:14px;font-weight:700;margin-bottom:6px}
+.wer div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wer button,.pick button{min-height:44px;border-radius:12px;background:rgba(18,16,12,.13);font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
+.wer .an,.pick .an{background:var(--ink);color:var(--gold)}
+.unten{display:flex;gap:8px;flex:none}
+.unten button{min-height:58px;border-radius:16px;font-weight:800;font-size:15px;background:rgba(18,16,12,.13);padding:0 12px}
+.unten .weiter{flex:1;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.unten button:disabled{opacity:.35}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.pick button{min-height:54px;font-size:17px}
+.anstoss{font-size:14px;font-weight:800;background:var(--ink);color:var(--hell);border-radius:12px;padding:8px 12px;text-align:center;flex:none;margin-bottom:6px}
+/* Minispiele */
+.mitte{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:0}
+.riesig{font:400 clamp(72px,27vw,130px)/1 var(--dis);font-variant-numeric:tabular-nums}
+.flaeche{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;width:100%;padding:calc(var(--o) + 20px) 20px calc(var(--u) + 20px);touch-action:none;color:var(--ink)}
+.haelfte{position:absolute;left:0;right:0;height:50%;width:100%;font:400 34px/1.1 var(--dis);touch-action:none;padding:24px;background:var(--glas);color:var(--hell)}
+.haelfte.oben{top:0;transform:rotate(180deg);background:var(--glas2)}.haelfte.unterh{bottom:0}
+.los .haelfte{background:var(--gold);color:var(--ink)}.los .oben{background:#fff}
+.bombe{width:min(56vw,230px)}
+.tickt .bombe{animation:wackel .5s infinite alternate}@keyframes wackel{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.04)}}
+.rad{position:relative;width:min(84vw,360px,48vh)}.rad svg{width:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.rad::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 16px);border:16px solid transparent;border-top:30px solid var(--ink)}
+.spielkarte{width:150px;height:212px;border-radius:16px;background:#fff;box-shadow:0 8px 0 rgba(18,16,12,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 78px/1 var(--dis);color:var(--ink)}
+.spielkarte.rot{color:#d3122f}.spielkarte svg{width:52px;margin-top:8px;fill:currentColor}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;flex:none}
+.zwei button{min-height:62px;border-radius:16px;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.liste{width:100%;list-style:none;margin:0;padding:0;font-weight:800;font-size:19px}
+.liste li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid rgba(18,16,12,.2)}
+/* Blatt */
+.blatt{position:absolute;inset:0;background:var(--glas);z-index:20;overflow-y:auto;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 24px);display:flex;flex-direction:column;gap:14px}
+.blatt h1{font-size:38px;color:var(--gold)}.blatt h2{font-size:24px;margin-top:8px}
+.schalter{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;text-align:left;width:100%;border-bottom:1px solid #1d5342;font-weight:700;flex:none}
+.schalter small{display:block;font-weight:500;font-size:14px;color:#b9d6cb}
+.schalter i{flex:none;width:56px;height:34px;border-radius:17px;background:#31584b;position:relative}
+.schalter i::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;left:3px;top:3px;background:var(--hell);transition:left .15s}
+.schalter[aria-checked=true] i{background:var(--gold)}.schalter[aria-checked=true] i::after{left:25px;background:var(--ink)}
+.kachel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kachel button{min-height:68px;border-radius:16px;background:var(--glas2);font-weight:800;padding:8px}
+.kachel button:disabled{opacity:.4}
+.sek{min-height:54px;border-radius:16px;background:var(--glas2);font-weight:800;width:100%;flex:none}
+.end li{border-color:#1d5342;align-items:center}.end small{display:block;color:var(--gold);font-size:15px}
+/* Mitternacht */
+#nacht{position:absolute;inset:0;z-index:50;background:#021711;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#nacht.da{display:flex}#nacht canvas{position:absolute;inset:0;width:100%;height:100%}
+#nacht>*:not(canvas){position:relative}
+#nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
+#nacht h1{font-size:clamp(46px,14vw,70px);color:var(--gold)}
+#nacht button{margin-top:28px;max-width:320px}
+.quer{display:none}
+@media (orientation:landscape) and (max-height:480px){.quer{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--glas);font:400 28px var(--dis);color:var(--gold)}}
+@media (max-height:640px){.karte .text{font-size:23px}.karte .text.lang{font-size:19px}.unten button{min-height:50px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.regeln:has(button+button)~.karte{gap:9px;padding-block:4px}.regeln:has(button+button)~.karte .text{font-size:20px}
+.spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"><main id="bild"></main><div id="blatt"></div><div id="nacht"></div></div>
+<div class="quer">Bitte hochkant drehen</div>
+<script>
