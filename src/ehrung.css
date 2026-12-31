@@ -1,0 +1,9 @@
+/* Siegerehrung */
+.eh{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#ffb8cd,#ffd9d6 55%,#ffe9d3);color:#17392f;cursor:pointer}
+.eh svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:Figtree,system-ui,sans-serif}
+.eht{position:absolute;left:0;right:0;top:calc(var(--o,0px) + 14px);text-align:center;pointer-events:none;padding:0 90px}.eht b{display:block;font:var(--dw,800) 42px/1.05 var(--dis,Figtree,system-ui,sans-serif);letter-spacing:-.02em}.eht span{font-weight:800;font-size:19px}
+.eht.pop{animation:ehpop .38s cubic-bezier(.2,1.6,.4,1)}@keyframes ehpop{from{transform:scale(.7);opacity:0}}
+.dunkel .eht{color:#fff}
+.eh .ehs{position:absolute;right:calc(var(--r,0px) + 14px);top:calc(var(--o,0px) + 12px);min-height:40px;border:0;border-radius:12px;padding:0 12px;background:rgba(255,255,255,.55);color:#17392f;font:700 13px Figtree,system-ui,sans-serif}
+.eh .ehb{position:absolute;right:calc(var(--r,0px) + 20px);bottom:calc(var(--u,0px) + 16px);min-height:60px;border:0;border-radius:18px;padding:0 28px;background:#17392f;color:#ffd23f;font:var(--dw,800) 23px var(--dis,Figtree,system-ui,sans-serif);animation:ehpop .4s cubic-bezier(.2,1.6,.4,1)}
+.eh [hidden]{display:none}
