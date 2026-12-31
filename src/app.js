@@ -157,6 +157,7 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',S.cur?.k==='water'?'#62c9ff':S.cur?.k==='shot'?'#f6c945':S.cur?.k==='end'?'#fff6dc':TONES[S.tone][2]);
+  document.body.classList.toggle('spielt',S.screen==='game');
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='end')endView();else game(anim);
 }
 function home(){
@@ -189,11 +190,11 @@ function game(anim){
   else{
     const d=cardOf(c),shot=c.k==='shot';
     b=`<div class="karte" data-a="next">${ART[shot?'Aufgabe':d.art]}${shot?'<h2>Shot-Karte</h2>':`<p class="art">${d.art}</p>`}
-    <p class="text ${d.t.length>125||S.rules.length>1?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
+    <p class="text ${d.t.length>125?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
     ${d.time?`<button class="uhr" data-a="timer" data-s="${d.time}">${d.time} Sekunden starten</button>`:''}</div>
-    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt? Antippen zählt ${sips(amount(d.lv))}.`):''}${foot()}`;
+    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt ${sips(amount(d.lv))}?`):''}${foot()}`;
   }
-  app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();
+  app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();fit();
   if(anim)c.k==='end'?snd.end():c.k==='shot'?snd.cork():snd.card();
 }
 function cardTimer(btn,s){
@@ -230,19 +231,24 @@ function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt
 /* ---------- Minispiele ---------- */
 const MINI={
   bombe:{name:'Zeitbombe',n:1,how:w=>`${w[0]} fängt an. Nennt etwas Passendes zur Kategorie und gebt das Handy schnell weiter. Bei wem es knallt, trinkt <u>${sips(amount(3))}</u>.`,run:bombe},
-  duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
+  duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch, jede Person sitzt an einer kurzen Seite. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
   rad:{name:'Glücksrad',n:1,how:w=>`${w[0]} dreht. Mal entscheidet das Rad, wen es trifft, mal, was passiert.`,run:rad},
   karte:{name:'Höher oder tiefer',n:1,how:w=>`${w[0]} rät, ob die nächste Karte höher oder tiefer ist. Mit jedem Treffer steigt der Einsatz. Aussteigen heißt verteilen, falsch raten heißt trinken.`,run:hoeher},
   stopp:{name:'Stopp bei 10',n:4,how:w=>`${w.join(', ')} ${w.length>1?'sind':'ist'} dran. Stoppt die Uhr bei genau 10 Sekunden. Ab Sekunde 3 seht ihr nichts mehr. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:stopp},
   tipp:{name:'Tipp-Sprint',n:4,how:w=>`${w.join(', ')} sind dran. Wer tippt in 5 Sekunden am häufigsten? Mit den wenigsten Treffern trinkt man <u>${sips(amount(2))}</u>.`,run:tipp},
   luegner:{name:'Lügner',n:8,min:4,how:()=>`Alle sehen geheim ein Wort, eine Person bekommt ein anderes und weiß es nicht. Beschreibt euer Wort reihum in einem Satz, dann stimmt ihr ab.`,run:luegner},
-  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy hochkant an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
+  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy quer an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
 };
 function newMini(g){
   if(!g){const can=k=>S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(can);if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
   return {k:'mini',g,who:g==='luegner'?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
 }
-function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`}
+function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`;fit()}
+/* Kartentext so groß wie möglich, aber immer vollständig sichtbar */
+function fit(){const k=$('.karte'),t=k?.querySelector('.text');if(!t)return;
+  const high=()=>{const c=[...k.children].filter(x=>x.tagName!=='svg');return c.reduce((a,x)=>a+x.offsetHeight+10,-2)>k.clientHeight||t.scrollWidth>t.clientWidth+1};
+  for(let f=parseFloat(getComputedStyle(t).fontSize);f>16&&high();f--)t.style.fontSize=f-1+'px'}
+document.fonts?.ready.then(fit);addEventListener('resize',fit);
 function miniIntro(){
   stop();const c=S.cur;if(c.done)return result(...c.res);
   if(c.who.some(id=>!P(id))||c.who.length<Math.min(MINI[c.g].n,2)||S.P.length<(MINI[c.g].min||2))S.cur=newMini(S.P.length<(MINI[c.g].min||2)?null:c.g);
@@ -273,9 +279,9 @@ function bombe(){
 }
 function duell(){
   const [a,b]=S.cur.who;busy=true;let go=0,over=false;
-  app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1">${nm(b)}<br>Warten …</button><button class="haelfte unterh" data-w="0">${nm(a)}<br>Warten …</button></section>`;
+  app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1"><span>${nm(b)}<br>Warten …</span></button><button class="haelfte unterh" data-w="0"><span>${nm(a)}<br>Warten …</span></button></section>`;
   const halves=document.querySelectorAll('.haelfte');
-  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.textContent='Jetzt!');snd.go()});
+  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.firstChild.textContent='Jetzt!');snd.go()});
   halves.forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;over=true;
     const me=+h.dataset.w,early=!go,w=S.cur.who[early?1-me:me],l=S.cur.who[early?me:1-me],ms=Math.round(performance.now()-go);
     early?snd.bad():snd.yay();
@@ -345,7 +351,7 @@ function stirn(){
     frame('<div class="mitte"><span class="riesig" id="c">3</span></div>');snd.tick();
     const off=each(1000,()=>{if(--c){$('#c').textContent=c;snd.tick()}else{off();snd.go();run()}});
     const run=()=>{const end=performance.now()+45000;let last=45,lastTap=0;
-      frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`);
+      frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`,'stirnf');
       const word=()=>$('#w').textContent=words[i++%words.length],tap=ok=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;if(ok){n++;snd.go()}else snd.tick();word()};
       $('#ja').onclick=()=>tap(1);$('#nein').onclick=()=>tap(0);word();
       each(100,()=>{const l=Math.ceil((end-performance.now())/1000);if(l!==last&&l>=0){last=l;$('#z').textContent=l;if(l<6)snd.tick()}

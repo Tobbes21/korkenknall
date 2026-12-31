@@ -114,15 +114,36 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 #nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
 #nacht h1{font-size:clamp(46px,14vw,70px);color:var(--gold)}
 #nacht button{margin-top:28px;max-width:320px}
-.quer{display:none}
-@media (orientation:landscape) and (max-height:480px){.quer{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--glas);font:400 28px var(--dis);color:var(--gold)}}
-@media (max-height:640px){.karte .text{font-size:23px}.karte .text.lang{font-size:19px}.unten button{min-height:50px}}
+/* Spiel immer im Querformat. Hält man das iPhone hochkant oder ist die Drehung gesperrt, dreht die Seite den Inhalt selbst. */
+#app{container-type:size;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+.seite,.blatt{padding-left:calc(var(--l) + 18px);padding-right:calc(var(--r) + 18px)}
+.wahl{padding:0}.wahl header,.feld{padding-left:calc(var(--l) + 20px)}
+.spielt #app{max-width:none}
+@media (orientation:portrait){
+.spielt #bild,.spielt #nacht,.spielt #blatt:not(:empty):not(:has(form)){position:absolute;inset:auto;left:0;top:0;width:100cqh;height:100cqw;transform-origin:0 0;transform:translateX(100cqw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--o:0px;--u:0px}
+}
+@media (orientation:landscape){.wahl{display:grid;grid-template:auto 1fr/repeat(6,1fr)}.wahl header{grid-column:1/-1}.feld{grid-column:span 2}.feld:nth-last-child(2):nth-child(2),.feld:nth-child(3):last-child{grid-column:span 3}.feld b{font-size:36px}}
+.spiel{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr) 224px;column-gap:20px;padding:calc(var(--o) + 8px) calc(var(--r) + 16px) calc(var(--u) + 14px) calc(var(--l) + 18px)}
+.spiel .kopf{grid-area:1/1/2/3}.spiel #uhr{grid-area:1/1/2/3;justify-self:center;align-self:center;margin:0}
+.spiel .regeln{grid-area:2/1/3/2;flex-direction:row}.regeln button{flex:1}
+.spiel .karte{grid-area:3/1/6/2;margin:0;padding:4px 2px;gap:10px}.karte>svg{right:-20px}
+.spiel .wer{grid-area:2/2/4/3;align-self:end;padding:0 0 8px}.wer div{grid-template-columns:repeat(2,minmax(0,1fr))}.wer button:nth-child(n+5),.wer button:has(~button:nth-child(5)){min-height:32px}.wer p{font-size:13px;line-height:1.25}
+.spiel .unten{grid-area:4/2/6/3;flex-wrap:wrap;align-self:end}.unten button{flex:1;min-height:46px;padding:0 8px}.unten .weiter{flex:1 0 100%;min-height:60px;order:1}
+.karte h2,.mitte h2{font-size:50px!important}.karte .text{font-size:34px}.karte .text.lang{font-size:28px}
+.spiel .mitte{grid-area:3/1/6/2;gap:12px}.spiel .mitte:only-child{grid-area:1/1/6/3}
+.spiel>.gross,.spiel>.zwei{grid-area:4/2/5/3}.spiel>.leise{grid-area:5/2/6/3}.spiel>.zwei{grid-template-columns:minmax(0,1fr)}
+.spiel .pick{grid-area:3/2/6/3;align-self:end;margin:0!important}.pick button{min-height:50px;font-size:15px}
+.tickt{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:36px!important;padding:0 24px;text-align:left}.tickt .bombe{width:230px;grid-area:1/1/5/2;align-self:center}.tickt p{grid-area:2/2}.tickt h2{grid-area:3/2}
+.mitte:has(>.rad){flex-direction:row;gap:28px}.mitte:has(>.rad) h2{flex:1}.rad{width:min(62cqmin,270px)}
+.spielkarte{width:116px;height:156px;font-size:58px}.spielkarte svg{width:40px}
+.haelfte{top:0;bottom:0;height:100%;width:50%;padding:0}.haelfte.oben{left:0;right:auto;transform:none}.haelfte.unterh{left:50%;right:auto}
+.haelfte span{display:block;transform:rotate(-90deg)}.haelfte.oben span{transform:rotate(90deg)}
+.stirnf .mitte{grid-area:1/1/4/3!important}.stirnf .mitte h2{font-size:76px!important}.stirnf>.zwei{grid-area:4/1/6/3;grid-template-columns:1fr 1fr;height:96px!important}
+#nacht .zahl{font-size:190px}#nacht button{margin-top:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.regeln:has(button+button)~.karte{gap:9px;padding-block:4px}.regeln:has(button+button)~.karte .text{font-size:20px}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="app"><main id="bild"></main><div id="blatt"></div><div id="nacht"></div></div>
-<div class="quer">Bitte hochkant drehen</div>
 <script>

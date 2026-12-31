@@ -121,17 +121,38 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 #nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
 #nacht h1{font-size:clamp(46px,14vw,70px);color:var(--gold)}
 #nacht button{margin-top:28px;max-width:320px}
-.quer{display:none}
-@media (orientation:landscape) and (max-height:480px){.quer{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--glas);font:400 28px var(--dis);color:var(--gold)}}
-@media (max-height:640px){.karte .text{font-size:23px}.karte .text.lang{font-size:19px}.unten button{min-height:50px}}
+/* Spiel immer im Querformat. Hält man das iPhone hochkant oder ist die Drehung gesperrt, dreht die Seite den Inhalt selbst. */
+#app{container-type:size;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+.seite,.blatt{padding-left:calc(var(--l) + 18px);padding-right:calc(var(--r) + 18px)}
+.wahl{padding:0}.wahl header,.feld{padding-left:calc(var(--l) + 20px)}
+.spielt #app{max-width:none}
+@media (orientation:portrait){
+.spielt #bild,.spielt #nacht,.spielt #blatt:not(:empty):not(:has(form)){position:absolute;inset:auto;left:0;top:0;width:100cqh;height:100cqw;transform-origin:0 0;transform:translateX(100cqw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--o:0px;--u:0px}
+}
+@media (orientation:landscape){.wahl{display:grid;grid-template:auto 1fr/repeat(6,1fr)}.wahl header{grid-column:1/-1}.feld{grid-column:span 2}.feld:nth-last-child(2):nth-child(2),.feld:nth-child(3):last-child{grid-column:span 3}.feld b{font-size:36px}}
+.spiel{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr) 224px;column-gap:20px;padding:calc(var(--o) + 8px) calc(var(--r) + 16px) calc(var(--u) + 14px) calc(var(--l) + 18px)}
+.spiel .kopf{grid-area:1/1/2/3}.spiel #uhr{grid-area:1/1/2/3;justify-self:center;align-self:center;margin:0}
+.spiel .regeln{grid-area:2/1/3/2;flex-direction:row}.regeln button{flex:1}
+.spiel .karte{grid-area:3/1/6/2;margin:0;padding:4px 2px;gap:10px}.karte>svg{right:-20px}
+.spiel .wer{grid-area:2/2/4/3;align-self:end;padding:0 0 8px}.wer div{grid-template-columns:repeat(2,minmax(0,1fr))}.wer button:nth-child(n+5),.wer button:has(~button:nth-child(5)){min-height:32px}.wer p{font-size:13px;line-height:1.25}
+.spiel .unten{grid-area:4/2/6/3;flex-wrap:wrap;align-self:end}.unten button{flex:1;min-height:46px;padding:0 8px}.unten .weiter{flex:1 0 100%;min-height:60px;order:1}
+.karte h2,.mitte h2{font-size:50px!important}.karte .text{font-size:34px}.karte .text.lang{font-size:28px}
+.spiel .mitte{grid-area:3/1/6/2;gap:12px}.spiel .mitte:only-child{grid-area:1/1/6/3}
+.spiel>.gross,.spiel>.zwei{grid-area:4/2/5/3}.spiel>.leise{grid-area:5/2/6/3}.spiel>.zwei{grid-template-columns:minmax(0,1fr)}
+.spiel .pick{grid-area:3/2/6/3;align-self:end;margin:0!important}.pick button{min-height:50px;font-size:15px}
+.tickt{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:36px!important;padding:0 24px;text-align:left}.tickt .bombe{width:230px;grid-area:1/1/5/2;align-self:center}.tickt p{grid-area:2/2}.tickt h2{grid-area:3/2}
+.mitte:has(>.rad){flex-direction:row;gap:28px}.mitte:has(>.rad) h2{flex:1}.rad{width:min(62cqmin,270px)}
+.spielkarte{width:116px;height:156px;font-size:58px}.spielkarte svg{width:40px}
+.haelfte{top:0;bottom:0;height:100%;width:50%;padding:0}.haelfte.oben{left:0;right:auto;transform:none}.haelfte.unterh{left:50%;right:auto}
+.haelfte span{display:block;transform:rotate(-90deg)}.haelfte.oben span{transform:rotate(90deg)}
+.stirnf .mitte{grid-area:1/1/4/3!important}.stirnf .mitte h2{font-size:76px!important}.stirnf>.zwei{grid-area:4/1/6/3;grid-template-columns:1fr 1fr;height:96px!important}
+#nacht .zahl{font-size:190px}#nacht button{margin-top:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.regeln:has(button+button)~.karte{gap:9px;padding-block:4px}.regeln:has(button+button)~.karte .text{font-size:20px}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="app"><main id="bild"></main><div id="blatt"></div><div id="nacht"></div></div>
-<div class="quer">Bitte hochkant drehen</div>
 <script>
 /* KARTEN. Eine Zeile = eine Karte.
    {A} {B} = zufällige Namen. {1} {2} {3} = kleine, mittlere, große Schluckzahl.
@@ -567,6 +588,7 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',S.cur?.k==='water'?'#62c9ff':S.cur?.k==='shot'?'#f6c945':S.cur?.k==='end'?'#fff6dc':TONES[S.tone][2]);
+  document.body.classList.toggle('spielt',S.screen==='game');
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='end')endView();else game(anim);
 }
 function home(){
@@ -599,11 +621,11 @@ function game(anim){
   else{
     const d=cardOf(c),shot=c.k==='shot';
     b=`<div class="karte" data-a="next">${ART[shot?'Aufgabe':d.art]}${shot?'<h2>Shot-Karte</h2>':`<p class="art">${d.art}</p>`}
-    <p class="text ${d.t.length>125||S.rules.length>1?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
+    <p class="text ${d.t.length>125?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
     ${d.time?`<button class="uhr" data-a="timer" data-s="${d.time}">${d.time} Sekunden starten</button>`:''}</div>
-    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt? Antippen zählt ${sips(amount(d.lv))}.`):''}${foot()}`;
+    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt ${sips(amount(d.lv))}?`):''}${foot()}`;
   }
-  app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();
+  app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();fit();
   if(anim)c.k==='end'?snd.end():c.k==='shot'?snd.cork():snd.card();
 }
 function cardTimer(btn,s){
@@ -640,19 +662,24 @@ function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt
 /* ---------- Minispiele ---------- */
 const MINI={
   bombe:{name:'Zeitbombe',n:1,how:w=>`${w[0]} fängt an. Nennt etwas Passendes zur Kategorie und gebt das Handy schnell weiter. Bei wem es knallt, trinkt <u>${sips(amount(3))}</u>.`,run:bombe},
-  duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
+  duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch, jede Person sitzt an einer kurzen Seite. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
   rad:{name:'Glücksrad',n:1,how:w=>`${w[0]} dreht. Mal entscheidet das Rad, wen es trifft, mal, was passiert.`,run:rad},
   karte:{name:'Höher oder tiefer',n:1,how:w=>`${w[0]} rät, ob die nächste Karte höher oder tiefer ist. Mit jedem Treffer steigt der Einsatz. Aussteigen heißt verteilen, falsch raten heißt trinken.`,run:hoeher},
   stopp:{name:'Stopp bei 10',n:4,how:w=>`${w.join(', ')} ${w.length>1?'sind':'ist'} dran. Stoppt die Uhr bei genau 10 Sekunden. Ab Sekunde 3 seht ihr nichts mehr. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:stopp},
   tipp:{name:'Tipp-Sprint',n:4,how:w=>`${w.join(', ')} sind dran. Wer tippt in 5 Sekunden am häufigsten? Mit den wenigsten Treffern trinkt man <u>${sips(amount(2))}</u>.`,run:tipp},
   luegner:{name:'Lügner',n:8,min:4,how:()=>`Alle sehen geheim ein Wort, eine Person bekommt ein anderes und weiß es nicht. Beschreibt euer Wort reihum in einem Satz, dann stimmt ihr ab.`,run:luegner},
-  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy hochkant an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
+  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy quer an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
 };
 function newMini(g){
   if(!g){const can=k=>S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(can);if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
   return {k:'mini',g,who:g==='luegner'?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
 }
-function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`}
+function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`;fit()}
+/* Kartentext so groß wie möglich, aber immer vollständig sichtbar */
+function fit(){const k=$('.karte'),t=k?.querySelector('.text');if(!t)return;
+  const high=()=>{const c=[...k.children].filter(x=>x.tagName!=='svg');return c.reduce((a,x)=>a+x.offsetHeight+10,-2)>k.clientHeight||t.scrollWidth>t.clientWidth+1};
+  for(let f=parseFloat(getComputedStyle(t).fontSize);f>16&&high();f--)t.style.fontSize=f-1+'px'}
+document.fonts?.ready.then(fit);addEventListener('resize',fit);
 function miniIntro(){
   stop();const c=S.cur;if(c.done)return result(...c.res);
   if(c.who.some(id=>!P(id))||c.who.length<Math.min(MINI[c.g].n,2)||S.P.length<(MINI[c.g].min||2))S.cur=newMini(S.P.length<(MINI[c.g].min||2)?null:c.g);
@@ -683,9 +710,9 @@ function bombe(){
 }
 function duell(){
   const [a,b]=S.cur.who;busy=true;let go=0,over=false;
-  app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1">${nm(b)}<br>Warten …</button><button class="haelfte unterh" data-w="0">${nm(a)}<br>Warten …</button></section>`;
+  app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1"><span>${nm(b)}<br>Warten …</span></button><button class="haelfte unterh" data-w="0"><span>${nm(a)}<br>Warten …</span></button></section>`;
   const halves=document.querySelectorAll('.haelfte');
-  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.textContent='Jetzt!');snd.go()});
+  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.firstChild.textContent='Jetzt!');snd.go()});
   halves.forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;over=true;
     const me=+h.dataset.w,early=!go,w=S.cur.who[early?1-me:me],l=S.cur.who[early?me:1-me],ms=Math.round(performance.now()-go);
     early?snd.bad():snd.yay();
@@ -755,7 +782,7 @@ function stirn(){
     frame('<div class="mitte"><span class="riesig" id="c">3</span></div>');snd.tick();
     const off=each(1000,()=>{if(--c){$('#c').textContent=c;snd.tick()}else{off();snd.go();run()}});
     const run=()=>{const end=performance.now()+45000;let last=45,lastTap=0;
-      frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`);
+      frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`,'stirnf');
       const word=()=>$('#w').textContent=words[i++%words.length],tap=ok=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;if(ok){n++;snd.go()}else snd.tick();word()};
       $('#ja').onclick=()=>tap(1);$('#nein').onclick=()=>tap(0);word();
       each(100,()=>{const l=Math.ceil((end-performance.now())/1000);if(l!==last&&l>=0){last=l;$('#z').textContent=l;if(l<6)snd.tick()}
