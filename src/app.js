@@ -9,7 +9,7 @@ const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1,klar:0},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -183,6 +183,7 @@ function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:['exposed','bus'].includes(S.cur?.g)&&S.screen==='game'?S.cur.g:['mission','bilanz'].includes(S.cur?.k)&&S.screen==='game'?'mission':S.tone));
   document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
+  document.body.classList.toggle('klar',!!S.set.klar);
   document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='len')lenView();else if(S.screen==='end')endView();else game(anim);
@@ -250,7 +251,7 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('klar','Einfache Schrift','Schlicht und besser lesbar')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
@@ -429,7 +430,7 @@ function exposed(){
   if(!c.done&&(c.who.length!==S.P.length||c.who.some(id=>!P(id)))){c.who=mix(S.P).map(p=>p.id);c.v=null}
   save();const act2=(a,l,cls='')=>`<button class="${cls}" data-a="${a}">${l}</button>`;
   const page=(l,r,cls='')=>{app.innerHTML=`<section class="seite spiel exp ${cls}">${top_()}<div class="exl">${l}</div><div class="exr">${r}</div></section>`;clock()};
-  if(!c.v){page(`<b class="stempel">Exposed</b><h2>${c.q}</h2><p>Stimmt geheim ab. Wer die meisten Stimmen bekommt, trinkt ${u(sips(amount(3)))}.</p>`,`<div class="auge">${EYE}</div><div class="unten">${act2('skip','Überspringen')}<button class="weiter" id="ab">Abstimmen</button></div>`,'neu');
+  if(!c.v){page(`<b class="stempel">Exposed</b><h2 class="${c.q.length>58?'lang':''}">${c.q}</h2><p>Stimmt geheim ab. Wer die meisten Stimmen bekommt, trinkt ${u(sips(amount(3)))}.</p>`,`<div class="auge">${EYE}</div><div class="unten">${act2('skip','Überspringen')}<button class="weiter" id="ab">Abstimmen</button></div>`,'neu');
     $('#ab').onclick=()=>{c.v=[];exposed()};return}
   if(!c.done&&c.v.length<c.who.length){const me=c.who[c.v.length],t0=performance.now();
     page(`<p class="fr">${c.q}</p><h2>${nm(me)}</h2><p>Du bist dran. Tippe geheim auf einen Namen und gib das Handy weiter.</p><div class="punkte" aria-label="${c.v.length} von ${c.who.length} Stimmen">${c.who.map((_,i)=>`<i class="${i<c.v.length?'an':''}"></i>`).join('')}</div>`,`<div class="wahlen">${S.P.map(p=>`<button data-id="${p.id}">${p.id===me?'Ich selbst':esc(p.name)}</button>`).join('')}</div>`,'neu');

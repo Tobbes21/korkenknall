@@ -17,7 +17,7 @@
 @font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(bagel.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(figtree-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF;}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(figtree.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
-:root{--glas:#05261d;--glas2:#0c3b2e;--gold:#f6c945;--ink:#12100c;--hell:#fff6dc;--ton:#1fe0c4;
+:root{--dw:400;--glas:#05261d;--glas2:#0c3b2e;--gold:#f6c945;--ink:#12100c;--hell:#fff6dc;--ton:#1fe0c4;
 --o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--dis:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
 --bg:#05261d;--fg:#fff6dc;--fl:#0c3b2e;--ti:#f6c945;--kn:#f6c945;--knt:#12100c;--li:#1d5342;--leis:#b9d6cb;--feld:#031a14;
 --himmel:#0d4a39;--mond:#125a46;--mond2:#1a6b54;--stadt:#05261d;--stadt2:#0a3a2d;--f1:#1fe0c4;--f2:#ff5c93;--f3:#ff8a1f;--f4:#f6c945}
@@ -30,11 +30,11 @@ input{-webkit-user-select:text;user-select:text}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hell);outline-offset:2px}
-h1,h2{font-family:var(--dis);font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--dis);font-weight:var(--dw);line-height:1.04;margin:0;text-wrap:balance}
 p{margin:0}
 #app{position:fixed;inset:0;max-width:520px;margin:auto}
 .seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.gross{min-height:60px;border-radius:18px;background:var(--kn);color:var(--knt);font:400 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
+.gross{min-height:60px;border-radius:18px;background:var(--kn);color:var(--knt);font:var(--dw) 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
 .gross:active,.zwei button:active{transform:scale(.97)}
 .gross:disabled{opacity:.4}
 .leise{min-height:48px;font-weight:700;padding:0 12px;flex:none}
@@ -62,7 +62,7 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .wahl header{padding:calc(var(--o) + 12px) 18px 18px}
 .wahl h1{font-size:38px;color:var(--ti)}
 .feld{flex:1;text-align:left;color:var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end}
-.feld b{font:400 clamp(38px,12vw,52px)/1 var(--dis)}.feld:last-child{padding-bottom:calc(var(--u) + 22px)}
+.feld b{font:var(--dw) clamp(38px,12vw,52px)/1 var(--dis)}.feld:last-child{padding-bottom:calc(var(--u) + 22px)}
 .feld:active{filter:brightness(1.1)}
 /* Spiel */
 .spiel{background:var(--ton);color:var(--ink);padding-inline:16px;overflow:hidden}
@@ -82,33 +82,33 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .karte .klein{font-weight:700;font-size:17px;position:relative}
 .neu .karte>*:not(svg){animation:rein .28s cubic-bezier(.2,1.3,.5,1) backwards}
 @keyframes rein{from{transform:translateX(46px) rotate(1.5deg);opacity:0}}
-.uhr{align-self:flex-start;min-height:52px;border-radius:26px;background:var(--ink);color:var(--gold);padding:0 22px;font:400 22px var(--dis);position:relative;z-index:1}
+.uhr{align-self:flex-start;min-height:52px;border-radius:26px;background:var(--ink);color:var(--gold);padding:0 22px;font:var(--dw) 22px var(--dis);position:relative;z-index:1}
 .wer{flex:none;padding:8px 0 10px}.wer p{font-size:14px;font-weight:700;margin-bottom:6px}
 .wer div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .wer button,.pick button{min-height:44px;border-radius:12px;background:rgba(18,16,12,.13);font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
 .wer .an,.pick .an{background:var(--ink);color:var(--gold)}
 .unten{display:flex;gap:8px;flex:none}
 .unten button{min-height:58px;border-radius:16px;font-weight:800;font-size:15px;background:rgba(18,16,12,.13);padding:0 12px}
-.unten .weiter{flex:1;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.unten .weiter{flex:1;background:var(--ink);color:var(--gold);font:var(--dw) 22px var(--dis)}
 .unten button:disabled{opacity:.35}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;z-index:1}
 .pick button{min-height:54px;font-size:17px}
 .anstoss{font-size:14px;font-weight:800;background:var(--ink);color:var(--hell);border-radius:12px;padding:8px 12px;text-align:center;flex:none;margin-bottom:6px}
 /* Minispiele */
 .mitte{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:0}
-.riesig{font:400 clamp(72px,27vw,130px)/1 var(--dis);font-variant-numeric:tabular-nums}
+.riesig{font:var(--dw) clamp(72px,27vw,130px)/1 var(--dis);font-variant-numeric:tabular-nums}
 .flaeche{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;width:100%;padding:calc(var(--o) + 20px) 20px calc(var(--u) + 20px);touch-action:none;color:var(--ink)}
-.haelfte{position:absolute;left:0;right:0;height:50%;width:100%;font:400 34px/1.1 var(--dis);touch-action:none;padding:24px;background:var(--glas);color:var(--hell)}
+.haelfte{position:absolute;left:0;right:0;height:50%;width:100%;font:var(--dw) 34px/1.1 var(--dis);touch-action:none;padding:24px;background:var(--glas);color:var(--hell)}
 .haelfte.oben{top:0;transform:rotate(180deg);background:var(--glas2)}.haelfte.unterh{bottom:0}
 .los .haelfte{background:var(--gold);color:var(--ink)}.los .oben{background:#fff}
 .bombe{width:min(56vw,230px)}
 .tickt .bombe{animation:wackel .5s infinite alternate}@keyframes wackel{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.04)}}
 .rad{position:relative;width:min(84vw,360px,48vh)}.rad svg{width:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
 .rad::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 16px);border:16px solid transparent;border-top:30px solid var(--ink)}
-.spielkarte{width:150px;height:212px;border-radius:16px;background:#fff;box-shadow:0 8px 0 rgba(18,16,12,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 78px/1 var(--dis);color:var(--ink)}
+.spielkarte{width:150px;height:212px;border-radius:16px;background:#fff;box-shadow:0 8px 0 rgba(18,16,12,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font:var(--dw) 78px/1 var(--dis);color:var(--ink)}
 .spielkarte.rot{color:#d3122f}.spielkarte svg{width:52px;margin-top:8px;fill:currentColor}
 .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;flex:none}
-.zwei button{min-height:62px;border-radius:16px;background:var(--ink);color:var(--gold);font:400 22px var(--dis)}
+.zwei button{min-height:62px;border-radius:16px;background:var(--ink);color:var(--gold);font:var(--dw) 22px var(--dis)}
 .liste{width:100%;list-style:none;margin:0;padding:0;font-weight:800;font-size:19px}
 .liste li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid rgba(18,16,12,.2)}
 /* Blatt */
@@ -128,7 +128,7 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 #nacht{position:absolute;inset:0;z-index:50;background:#021711;color:var(--hell);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #nacht.da{display:flex}#nacht canvas{position:absolute;inset:0;width:100%;height:100%}
 #nacht>*:not(canvas){position:relative}
-#nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
+#nacht .zahl{font:var(--dw) clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
 #nacht h1{font-size:clamp(46px,14vw,70px);color:var(--gold)}
 #nacht button{margin-top:28px;max-width:320px}
 /* Spiel immer im Querformat. Hält man das iPhone hochkant oder ist die Drehung gesperrt, dreht die Seite den Inhalt selbst. */
@@ -157,23 +157,23 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .haelfte span{display:block;transform:rotate(-90deg)}.haelfte.oben span{transform:rotate(90deg)}
 .stirnf .mitte{grid-area:1/1/4/3!important}.stirnf .mitte h2{font-size:76px!important}.stirnf>.zwei{grid-area:4/1/6/3;grid-template-columns:1fr 1fr;height:96px!important}
 #nacht .zahl{font-size:190px}
-.raus{grid-area:5/2/6/3;min-height:58px;border-radius:16px;background:#fff6dc;color:var(--ink);font:400 20px/1.1 var(--dis);margin-top:10px}.raus small{display:block;font:700 13px/1.2 Figtree,sans-serif}.raus:disabled{opacity:.45}
+.raus{grid-area:5/2/6/3;min-height:58px;border-radius:16px;background:#fff6dc;color:var(--ink);font:var(--dw) 20px/1.1 var(--dis);margin-top:10px}.raus small{display:block;font:700 13px/1.2 Figtree,sans-serif}.raus:disabled{opacity:.45}
 .pastell .los .haelfte{background:#f7e3a3}.pastell .los .oben{background:#fff}
 .tabu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tabu span{background:var(--ink);color:var(--hell);border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px}
 .tabuf .zwei button{font-size:20px;min-height:84px}
 .stufen{display:flex;gap:8px}.stufen button{min-height:48px;padding:0 14px;border-radius:14px;background:rgba(18,16,12,.13);font-weight:800}.stufen .an{background:var(--ink);color:var(--gold)}
 .spiel:has(>.pferdwahl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spiel .pferdwahl{align-self:center}.pferdwahl button{min-height:120px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pferdwahl svg{height:44px;flex:none}.pferdwahl button{height:calc(50cqmin - 20px);white-space:normal;padding:4px 6px}.pferdwahl small,.bahnen small{font-size:13px;line-height:1.35;font-weight:700}.pferdwahl small:empty{display:none}.pferdwahl span,.bahnen span{white-space:nowrap;margin-right:5px}.pferdwahl em,.bahnen em{font-style:normal;background:var(--ink);color:var(--gold);border-radius:6px;padding:0 5px}
-.bahnen{grid-area:1/1/6/3;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}.bahnen div{position:relative;border-radius:12px;background:rgba(18,16,12,.12);border-right:12px double var(--ink);overflow:hidden;padding:6px 12px}.bahnen b{font:400 19px/1 var(--dis)}.bahnen small{font-size:13px;font-weight:700;margin-left:10px}.bahnen i{position:absolute;left:0;bottom:4px;width:78px;height:50px}.bahnen svg{height:50px}
+.bahnen{grid-area:1/1/6/3;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}.bahnen div{position:relative;border-radius:12px;background:rgba(18,16,12,.12);border-right:12px double var(--ink);overflow:hidden;padding:6px 12px}.bahnen b{font:var(--dw) 19px/1 var(--dis)}.bahnen small{font-size:13px;font-weight:700;margin-left:10px}.bahnen i{position:absolute;left:0;bottom:4px;width:78px;height:50px}.bahnen svg{height:50px}
 .spiel .mitte.ganz{grid-area:3/1/6/3}.regal{display:flex;gap:6px;width:100%;justify-content:center;flex:0 1 200px;min-height:0}.regal button{flex:1;max-width:84px;height:100%}.regal svg{width:100%;height:100%}.regal .leer{opacity:.3}.regal .leer .k,.regal .knall .k{display:none}.regal .knall{transform:scale(1.18);filter:drop-shadow(0 0 0 #fff);background:#fff;border-radius:16px}
-.frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}.wert.leer{opacity:.45}
-.tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
+.frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:var(--dw) 36px/1.1 var(--dis)}.wert.leer{opacity:.45}
+.tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:var(--dw) 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
 .kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}#nacht .gross{background:var(--gold);color:var(--ink)}
 @media (orientation:landscape){.plakat{flex-basis:170px}.plakat h1{font-size:46px}}
 /* Exposed */
 .exp{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .exl{grid-area:3/1/6/2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:0;font-weight:700}
-.exl h2{font-size:38px}.exl h2.solo{font-size:62px}.exl h2.viele{font-size:34px}.exl .fr{font-weight:800;font-size:20px;line-height:1.2}.exl u{text-decoration:none;box-shadow:inset 0 -.32em rgba(255,255,255,.55)}
-.stempel{font:400 24px/1 var(--dis);background:var(--ink);color:var(--ton);padding:9px 16px 10px;border-radius:10px;transform:rotate(-3deg)}
+.exl h2{font-size:38px}.exl h2.solo{font-size:62px}.exl h2.viele{font-size:34px}.exl h2.lang{font-size:29px}.exl .fr{font-weight:800;font-size:20px;line-height:1.2}.exl u{text-decoration:none;box-shadow:inset 0 -.32em rgba(255,255,255,.55)}
+.stempel{font:var(--dw) 24px/1 var(--dis);background:var(--ink);color:var(--ton);padding:9px 16px 10px;border-radius:10px;transform:rotate(-3deg)}
 .exr{grid-area:2/2/6/3;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
 .auge{flex:1;min-height:0;display:grid;place-items:center}.auge svg{width:min(100%,300px);max-height:100%}
 .punkte{display:flex;gap:8px}.punkte i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}.punkte .an{background:var(--ink)}
@@ -190,7 +190,9 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .busk{grid-area:2/1/5/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:0}.busk h2{font-size:30px}.busk p{font-weight:700}
 .kreihe{display:flex;gap:14px}.kreihe .spielkarte{width:104px;height:140px;font-size:50px;box-shadow:0 6px 0 rgba(18,16,12,.22)}.kreihe .spielkarte svg{width:36px}
 .kreihe .zu{background:#0c4a37;border:6px solid #fff}.kreihe .zu svg{width:64px;fill:#f6cf5f;margin:0}.kreihe .dran{outline:5px solid var(--ink)}.kreihe .falsch{outline:5px solid #d3122f}.neuk{animation:auf .3s ease-out}@keyframes auf{from{transform:scaleX(.05)}}
-.bopt{grid-area:5/1/6/3;display:flex;gap:10px;margin-top:10px}.bopt button{flex:1;min-height:62px;border-radius:16px;background:var(--ink);color:#fff;font:400 22px var(--dis);display:flex;align-items:center;justify-content:center;gap:8px}.bopt .r{background:#c4122d}.bopt svg{width:24px;fill:currentColor}.bopt:empty{min-height:62px}
+.bopt{grid-area:5/1/6/3;display:flex;gap:10px;margin-top:10px}.bopt button{flex:1;min-height:62px;border-radius:16px;background:var(--ink);color:#fff;font:var(--dw) 22px var(--dis);display:flex;align-items:center;justify-content:center;gap:8px}.bopt .r{background:#c4122d}.bopt svg{width:24px;fill:currentColor}.bopt:empty{min-height:62px}
+/* Einfache Schrift */
+.klar{--dis:Figtree,system-ui,-apple-system,sans-serif;--dw:800}.klar h1,.klar h2{letter-spacing:-.025em}
 /* Installierte App: ganze Bildschirmhöhe nutzen. Falls doch ein Rand bleibt, hat er die Farbe des Bildschirms. */
 @media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
 body:has(.wahl){background:var(--letzte)}body.spielt{background:var(--ton)}body:has(.blatt){background:var(--bg)}body:has(#nacht.da){background:#021711}
@@ -604,7 +606,7 @@ const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1,klar:0},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -778,6 +780,7 @@ function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:['exposed','bus'].includes(S.cur?.g)&&S.screen==='game'?S.cur.g:['mission','bilanz'].includes(S.cur?.k)&&S.screen==='game'?'mission':S.tone));
   document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
+  document.body.classList.toggle('klar',!!S.set.klar);
   document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='len')lenView();else if(S.screen==='end')endView();else game(anim);
@@ -845,7 +848,7 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('klar','Einfache Schrift','Schlicht und besser lesbar')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
@@ -1024,7 +1027,7 @@ function exposed(){
   if(!c.done&&(c.who.length!==S.P.length||c.who.some(id=>!P(id)))){c.who=mix(S.P).map(p=>p.id);c.v=null}
   save();const act2=(a,l,cls='')=>`<button class="${cls}" data-a="${a}">${l}</button>`;
   const page=(l,r,cls='')=>{app.innerHTML=`<section class="seite spiel exp ${cls}">${top_()}<div class="exl">${l}</div><div class="exr">${r}</div></section>`;clock()};
-  if(!c.v){page(`<b class="stempel">Exposed</b><h2>${c.q}</h2><p>Stimmt geheim ab. Wer die meisten Stimmen bekommt, trinkt ${u(sips(amount(3)))}.</p>`,`<div class="auge">${EYE}</div><div class="unten">${act2('skip','Überspringen')}<button class="weiter" id="ab">Abstimmen</button></div>`,'neu');
+  if(!c.v){page(`<b class="stempel">Exposed</b><h2 class="${c.q.length>58?'lang':''}">${c.q}</h2><p>Stimmt geheim ab. Wer die meisten Stimmen bekommt, trinkt ${u(sips(amount(3)))}.</p>`,`<div class="auge">${EYE}</div><div class="unten">${act2('skip','Überspringen')}<button class="weiter" id="ab">Abstimmen</button></div>`,'neu');
     $('#ab').onclick=()=>{c.v=[];exposed()};return}
   if(!c.done&&c.v.length<c.who.length){const me=c.who[c.v.length],t0=performance.now();
     page(`<p class="fr">${c.q}</p><h2>${nm(me)}</h2><p>Du bist dran. Tippe geheim auf einen Namen und gib das Handy weiter.</p><div class="punkte" aria-label="${c.v.length} von ${c.who.length} Stimmen">${c.who.map((_,i)=>`<i class="${i<c.v.length?'an':''}"></i>`).join('')}</div>`,`<div class="wahlen">${S.P.map(p=>`<button data-id="${p.id}">${p.id===me?'Ich selbst':esc(p.name)}</button>`).join('')}</div>`,'neu');
