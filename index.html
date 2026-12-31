@@ -190,6 +190,8 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 @media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
+/* Zeichnungen wachsen aus dem unteren Bildschirmrand, hinter Text und Knöpfen */
+.spiel{isolation:isolate}.spiel .karte{overflow:visible}.spiel .karte>svg{width:270px;right:2px;bottom:calc(-59px - var(--u));z-index:-1}
 /* Siegerehrung */
 .eh{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#ffb8cd,#ffd9d6 55%,#ffe9d3);color:#17392f;cursor:pointer}
 .eh svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:Figtree,system-ui,sans-serif}
