@@ -18,14 +18,14 @@
 --himmel:#ffc9d6;--mond:#ffd9d6;--mond2:#ffe9d3;--stadt:#f59fb6;--stadt2:#fbb5c5;--f1:#fff;--f2:#2f9e8c;--f3:#f0894a;--f4:#e4577f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{color-scheme:dark;background:var(--bg);color:var(--fg);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{color-scheme:dark;background:none;color:var(--fg);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 input{-webkit-user-select:text;user-select:text}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hell);outline-offset:2px}
 h1,h2{font-family:var(--dis);font-weight:var(--dw);line-height:1.04;margin:0;text-wrap:balance}
 p{margin:0}
-#app{position:fixed;inset:0;max-width:520px;margin:auto}
+#app{position:absolute;inset:0;max-width:520px;margin:auto}
 .seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .gross{min-height:60px;border-radius:18px;background:var(--kn);color:var(--knt);font:var(--dw) 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
 .gross:active,.zwei button:active{transform:scale(.97)}
@@ -188,7 +188,6 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .klar{--dis:Figtree,system-ui,-apple-system,sans-serif;--dw:800}.klar h1,.klar h2{letter-spacing:-.025em}
 /* Installierte App: ganze Bildschirmhöhe nutzen. Falls doch ein Rand bleibt, hat er die Farbe des Bildschirms. */
 @media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
-body:has(.wahl){background:var(--letzte)}body.spielt{background:var(--ton)}body:has(.blatt){background:var(--bg)}body:has(#nacht.da){background:#021711}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 /*EHRUNG_CSS*/

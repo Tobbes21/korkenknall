@@ -25,14 +25,14 @@
 --himmel:#ffc9d6;--mond:#ffd9d6;--mond2:#ffe9d3;--stadt:#f59fb6;--stadt2:#fbb5c5;--f1:#fff;--f2:#2f9e8c;--f3:#f0894a;--f4:#e4577f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{color-scheme:dark;background:var(--bg);color:var(--fg);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{color-scheme:dark;background:none;color:var(--fg);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 input{-webkit-user-select:text;user-select:text}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hell);outline-offset:2px}
 h1,h2{font-family:var(--dis);font-weight:var(--dw);line-height:1.04;margin:0;text-wrap:balance}
 p{margin:0}
-#app{position:fixed;inset:0;max-width:520px;margin:auto}
+#app{position:absolute;inset:0;max-width:520px;margin:auto}
 .seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .gross{min-height:60px;border-radius:18px;background:var(--kn);color:var(--knt);font:var(--dw) 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
 .gross:active,.zwei button:active{transform:scale(.97)}
@@ -195,7 +195,6 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .klar{--dis:Figtree,system-ui,-apple-system,sans-serif;--dw:800}.klar h1,.klar h2{letter-spacing:-.025em}
 /* Installierte App: ganze Bildschirmhöhe nutzen. Falls doch ein Rand bleibt, hat er die Farbe des Bildschirms. */
 @media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
-body:has(.wahl){background:var(--letzte)}body.spielt{background:var(--ton)}body:has(.blatt){background:var(--bg)}body:has(#nacht.da){background:#021711}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 /* Siegerehrung */
@@ -728,8 +727,8 @@ const $=s=>document.querySelector(s), app=$('#bild'), sheet=$('#blatt'), night=$
 const KEY='korkenknall1';
 const TONES={harmlos:['Harmlos','Lustig, für jede Runde','#1fe0c4'],frech:['Frech','Peinliche Fragen und Sticheleien','#ff8a1f'],ab18:['Ab 18','Flirten und Anzügliches, nur für Erwachsene','#ff5c93']};
 const SIPS={0:[0,1,2,3],1:[0,2,3,5]};           // Normal / Crashout
-const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',mission:'#c5d6ff',bus:'#ffe39a',mini:'#cfeaa6',ehrung:'#ffd9d6',end:'#fff6dc'};
-const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',mission:'#7fa6ff',bus:'#ffc91f',mini:'#a9e03c',ehrung:'#ffd9d6',end:'#fff6dc'}[k];
+const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',mission:'#c5d6ff',bus:'#ffe39a',mini:'#cfeaa6',regel:'#ff9f8e',ehrung:'#ffd9d6',end:'#fff6dc'};
+const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',mission:'#7fa6ff',bus:'#ffc91f',mini:'#a9e03c',regel:'#ff5a47',ehrung:'#ffd9d6',end:'#fff6dc'}[k];
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
@@ -908,11 +907,22 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 /* Jede Kartenart hat ihre Farbe, Aufgaben die des Tons */
 function kartenFarbe(){const c=S.screen==='game'?S.cur:null;if(!c)return S.tone;
   if(c.k==='mini')return['exposed','bus'].includes(c.g)?c.g:'mini';
+  if(c.k==='card'&&cardOf(c).r)return'regel';
   return{water:'water',shot:'shot',end:'end',ehrung:'ehrung',mission:'mission',bilanz:'mission'}[c.k]??S.tone}
+/* Randfarbe hinter Kamera und Home-Balken: oben und unten am hochkant gehaltenen Gerät, im Spiel also links und rechts */
+function rand(oben,unten=oben){
+  if(!oben){const p=S.set.pastel,bg=p?'#fff8ea':'#05261d';
+    if(nightOn)oben=unten='#021711';else if(sheet.innerHTML)oben=unten=bg;
+    else if(S.screen==='game')oben=unten=color(kartenFarbe());
+    else if(S.screen==='home'||S.screen==='end'&&S.ehr){oben=p?'#ffc9d6':'#0d4a39';unten=bg}
+    else{oben=bg;unten=S.screen==='end'?bg:color({tone:'ab18',crash:'shot'}[S.screen]??S.tone)}}
+  const h=document.documentElement.style;h.backgroundColor=oben;h.backgroundImage=oben===unten?'none':`linear-gradient(${oben} 50%,${unten} 50%)`;
+  let m=document.querySelector('meta[name=theme-color]');if(m?.content!==oben){m?.remove();m=document.createElement('meta');m.name='theme-color';m.content=oben;document.head.append(m)}
+}
 function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',color(kartenFarbe()));
-  document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
+  rand();
   document.body.classList.toggle('klar',!!S.set.klar);
   document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
@@ -980,7 +990,7 @@ function endView(){
   <div class="fuell"></div><button class="gross" data-a="toTone">Neue Runde</button><button class="leise" data-a="home">Zum Start</button></section>`;
 }
 /* Blätter über dem Spiel */
-const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
+const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`;rand()};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
 function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('klar','Einfache Schrift','Schlicht und besser lesbar')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
@@ -1030,7 +1040,7 @@ function miniIntro(){
 /* Ergebnis: verlierer trinken n, gewinner bekommen einen Sieg. Zählt automatisch. */
 function result(head,text,{lose=[],n=0,win=[],pay=[]}={}){
   stop();const c=S.cur;
-  if(!c.done){c.done=1;c.res=[head,text];lose.forEach(id=>drink(id,n));pay.forEach(([id,x])=>drink(id,x));win.forEach(id=>drink(id,1,'wins'));save()}
+  if(!c.done){c.done=1;c.res=[head,text];rand();lose.forEach(id=>drink(id,n));pay.forEach(([id,x])=>drink(id,x));win.forEach(id=>drink(id,1,'wins'));save()}
   frame(`${top_()}<div class="karte">${ART.stern}<h2>${head}</h2><p class="text">${text}</p></div><div class="unten">${c.g==='bus'&&!c.solo?'':'<button data-a="again">Nochmal</button>'}<button class="weiter" data-a="${c.solo?'soloEnd':'next'}">Weiter</button></div>`,'neu');clock();
 }
 const u=t=>`<u>${t}</u>`;
@@ -1052,8 +1062,8 @@ function bombe(){
 function duell(){
   const [a,b]=S.cur.who;busy=true;let go=0,over=false;
   app.innerHTML=`<section class="seite spiel" id="arena"><button class="haelfte oben" data-w="1"><span>${nm(b)}<br>Warten …</span></button><button class="haelfte unterh" data-w="0"><span>${nm(a)}<br>Warten …</span></button></section>`;
-  const halves=document.querySelectorAll('.haelfte');
-  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');halves.forEach(h=>h.firstChild.textContent='Jetzt!');snd.go()});
+  const halves=document.querySelectorAll('.haelfte');rand('#0c3b2e','#05261d');
+  after(1800+rnd(4200),()=>{go=performance.now();$('#arena').classList.add('los');rand('#ffffff',S.set.pastel?'#f7e3a3':'#f6c945');halves.forEach(h=>h.firstChild.textContent='Jetzt!');snd.go()});
   halves.forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;over=true;
     const me=+h.dataset.w,early=!go,w=S.cur.who[early?1-me:me],l=S.cur.who[early?me:1-me],ms=Math.round(performance.now()-go);
     early?snd.bad():snd.yay();
@@ -1105,7 +1115,7 @@ function tipp(){
       let n=0,open=true;busy=true;const el=area('<span class="riesig">0</span><span style="font-weight:800;font-size:20px">Los!</span>');
       el.addEventListener('pointerdown',e=>{e.preventDefault();if(!open)return;n++;el.firstChild.textContent=n;
         if(n===1){const end=performance.now()+5000;each(100,()=>{const l=(end-performance.now())/1000;if(!open)return;
-          if(l<=0){open=false;snd.boom();el.lastChild.textContent='Stopp!';el.style.background='var(--gold)';rows.push([ids[i],n,n+' Tipps']);after(1500,()=>turn(i+1))}else el.lastChild.textContent=Math.ceil(l)+' Sekunden'})}});
+          if(l<=0){open=false;snd.boom();el.lastChild.textContent='Stopp!';rows.push([ids[i],n,n+' Tipps']);after(1500,()=>turn(i+1))}else el.lastChild.textContent=Math.ceil(l)+' Sekunden'})}});
     })};turn(0);
 }
 function impostor(){
@@ -1271,13 +1281,13 @@ function midnight(){
   const y=test?new Date().getFullYear()+(new Date().getMonth()===11?1:0):new Date(t).getFullYear();
   if(l>60||(!test&&S.party===y)&&l<=0)return;
   if(!nightOn){nightOn='zahl';if(busy&&S.screen==='game'){stop();miniOrCard()}
-    night.className='da';night.innerHTML='<p style="font-size:21px;font-weight:800">Gläser füllen, gleich ist es so weit</p><div class="zahl"></div><button class="leise" data-a="nightOff">Ausblenden</button>'}
+    night.className='da';rand();night.innerHTML='<p style="font-size:21px;font-weight:800">Gläser füllen, gleich ist es so weit</p><div class="zahl"></div><button class="leise" data-a="nightOff">Ausblenden</button>'}
   if(l>0){const z=night.querySelector('.zahl');if(z&&z.textContent!==String(l)){z.textContent=l;if(l<=10)snd.go();else snd.tick()}}
   else if(nightOn==='zahl'){nightOn='party';if(!test){S.party=y;save()}snd.boom();snd.yay();
     night.innerHTML=`<canvas></canvas><h1>Frohes neues Jahr ${y}!</h1><p style="font-size:20px;font-weight:700;margin-top:14px">Alle stoßen an und schauen sich dabei in die Augen.</p><button class="gross" data-a="nightOff">Weiterspielen</button>`;fireworks()}
 }
 const miniOrCard=()=>{S.screen==='game'&&draw()};
-function nightOff(){hidden=test?0:target();test=0;nightOn='';cancelAnimationFrame(raf);night.className='';night.innerHTML=''}
+function nightOff(){hidden=test?0:target();test=0;nightOn='';cancelAnimationFrame(raf);night.className='';night.innerHTML='';rand()}
 function fireworks(){
   const c=night.querySelector('canvas'),r=Math.min(devicePixelRatio||1,2),W=c.width=c.clientWidth*r,H=c.height=c.clientHeight*r,g=c.getContext('2d'),col=['#f6c945','#1fe0c4','#ff5c93','#ff8a1f','#fff6dc'];
   let ps=[],nextAt=0,last=performance.now(),booms=0;
@@ -1325,6 +1335,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const i=$('#name'),v=i
   if(S.P.some(p=>p.name.toLowerCase()===v.toLowerCase())){$('#nerr').textContent='Den Namen gibt es schon.';return}
   const min=S.P.length?Math.min(...S.P.map(p=>p.turns||0)):0;
   S.P.push({id:1+Math.max(0,...S.P.map(p=>p.id)),name:v,sips:0,shots:0,wins:0,turns:min});S.hist=[];save();refreshNames();$('#name').focus()});
+/* Nach der Tastatur bleibt die Seite auf dem iPhone manchmal verschoben */
+addEventListener('focusout',()=>setTimeout(()=>{if(document.activeElement?.tagName!=='INPUT')scrollTo(0,0)},60));
 for(const t of['gesturestart','dblclick','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(busy&&S.screen==='game'&&!sheet.innerHTML)draw(),stop()}else{midnight();if(ac&&S.set.sound&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function boot(d){load(d);if(S.screen==='game'&&!S.cur)S.screen='home';draw();setInterval(midnight,100)}
