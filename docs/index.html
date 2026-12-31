@@ -856,7 +856,7 @@ function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt
 /* ---------- Minispiele ---------- */
 const MINI={
   exposed:{name:'Exposed',n:8,min:3,fix:1},
-  bus:{name:'Busfahrer',n:1,fix:1,how:w=>`${w[0]} ${S.cur.solo?'fährt Bus':'hat am wenigsten getrunken und muss Bus fahren'}. Vier verdeckte Karten, vier Fragen. Bei jedem Fehler trinkst du <u>${sips(amount(1))}</u> und fängst mit neuen Karten von vorn an. Nach ${TRIPS} Fahrten ist Endstation.`,run:busfahrer},
+  bus:{name:'Busfahrer',n:1,fix:1,how:w=>`${w[0]} ${S.cur.solo?'fährt Bus':'hat am wenigsten getrunken und muss Bus fahren'}. Vier verdeckte Karten, vier Fragen. Pro Karte ein Schluck: Liegst du bei der dritten falsch, trinkst du <u>3 Schlücke</u> und fängst mit neuen Karten von vorn an. Alles richtig oder ${TRIPS} Fahrten, dann ist Schluss.`,run:busfahrer},
   bombe:{name:'Zeitbombe',n:1,how:w=>`${w[0]} fängt an. Nennt etwas Passendes zur Kategorie und gebt das Handy schnell weiter. Bei wem es knallt, trinkt <u>${sips(amount(3))}</u>.`,run:bombe},
   duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch, jede Person sitzt an einer kurzen Seite. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
   rad:{name:'Glücksrad',n:1,how:w=>`${w[0]} dreht. Mal entscheidet das Rad, wen es trifft, mal, was passiert.`,run:rad},
@@ -1071,15 +1071,15 @@ const STEPS=[['Rot oder schwarz?',['Rot','Schwarz'],k=>+(k[0]>25)],
   ['Dazwischen oder außerhalb?',['Dazwischen','Außerhalb'],k=>{const [a,b]=[k[0]%13,k[1]%13].sort((x,y)=>x-y),v=k[2]%13;return v===a||v===b?-1:v>a&&v<b?0:1}],
   ['Welches Symbol?',['Herz','Karo','Kreuz','Pik'],k=>Math.floor(k[3]/13)]];
 function busfahrer(){
-  const c=S.cur,a=c.who[0],n=amount(1),fresh=()=>({k:mix([...Array(52).keys()]).slice(0,4),i:0,no:0});
-  c.b??={...fresh(),t:1,sum:0};const b=c.b;save();
+  const c=S.cur,a=c.who[0],fresh=()=>({k:mix([...Array(52).keys()]).slice(0,4),i:0,no:0});
+  c.b??={...fresh(),t:1,sum:0};const b=c.b,n=b.i+1;save();               // Fehler bei Karte 3 = 3 Schlücke
   const card=(x,i)=>{const up=i<b.i||b.no&&i===b.i,s=Math.floor(x/13);return up?`<div class="spielkarte ${s<2?'rot':''} ${i===(b.no?b.i:b.i-1)?'neuk':''} ${b.no&&i===b.i?'falsch':''}">${FACES[x%13]}${SUITS[s]}</div>`:`<div class="spielkarte zu ${i===b.i?'dran':''}">${ART.stern}</div>`};
   const [q,o,f]=STEPS[Math.min(b.i,3)],same=b.no===2;
   frame(`${top_()}<div class="busk"><p><b>${nm(a)}</b>, Fahrt ${b.t} von ${TRIPS}</p><h2>${b.no?(same?'Gleich zählt als falsch. ':'Falsch! ')+`Trink ${sips(n)}`:q}</h2><div class="kreihe">${b.k.map(card).join('')}</div></div>
    <div class="bopt">${b.no?`<button id="neu">${b.t>=TRIPS?'Endstation':'Neue Fahrt'}</button>`:o.map((l,i)=>`<button data-i="${i}" class="${/Rot|Herz|Karo/.test(l)?'r':''}">${b.i===3?SUITS[i]:''}${l}</button>`).join('')}</div>`,'busf');clock();
   const t=performance.now();
   document.querySelectorAll('.bopt [data-i]').forEach(x=>x.onclick=()=>{if(performance.now()-t<250)return;const ok=f(b.k);
-    if(ok===+x.dataset.i){b.i++;if(b.i===4){busfahrer();document.querySelector('.bopt').innerHTML='';snd.yay();busy=true;return after(1500,()=>result('Ausgestiegen!',`${u(nm(a))} hat es in Fahrt ${b.t} geschafft und verteilt ${u(sips(amount(3)))}.`,{win:[a]}))}snd.go()}
+    if(ok===+x.dataset.i){b.i++;if(b.i===4){busfahrer();document.querySelector('.bopt').innerHTML='';snd.yay();busy=true;return after(1500,()=>result('Ausgestiegen!',`${u(nm(a))} hat in Fahrt ${b.t} alles richtig. Das Busfahren ist vorbei.${b.sum?` Getrunken: ${sips(b.sum)}.`:''}`,{win:[a]}))}snd.go()}
     else{b.no=ok<0?2:1;b.sum+=n;drink(a,n);snd.bad()}busfahrer()});
   if(b.no)$('#neu').onclick=()=>{if(performance.now()-t<250)return;if(b.t>=TRIPS)return result('Endstation',`${u(nm(a))} hat nach ${TRIPS} Fahrten ${u(sips(b.sum))} getrunken und darf endlich aussteigen.`);Object.assign(b,fresh(),{t:b.t+1});busfahrer()};
 }
