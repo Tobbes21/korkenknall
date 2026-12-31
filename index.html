@@ -448,16 +448,16 @@ Reihum: Nennt Dinge, die harmlos sind, aber versaut klingen, zum Beispiel „St�
 {A}, küss, heirate, meide: {B} sucht drei Promis aus, du verteilst. Weigerung kostet {3}.
 `};
 
-/* Shot-Karten: alle Töne, sehr selten. Immer gegen eine Aufgabe tauschbar. */
+/* Shotrunden: alle Töne, sehr selten, immer für alle. Jede Person kann einzeln gegen die Aufgabe tauschen. */
 const SHOTS = `
-{A}, dieser Shot gehört dir. Tausch: Sing stattdessen 20 Sekunden ein Lied, das {B} aussucht.
-{A} und {B}: ein Shot zusammen. Tausch: Tanzt 20 Sekunden miteinander, ohne zu lachen.
-{A}, trink einen Shot oder lass {B} eine Frage stellen, die du ehrlich beantworten musst.
-{A}, Shot auf das alte Jahr. Tausch: Halte ihm eine 20-sekündige Abschiedsrede.
-{A}, bestimm eine Person für einen Shot. Tausch für sie: zehn Kniebeugen, laut gezählt.
-Wer von {A} und {B} bei Schere, Stein, Papier verliert, bekommt einen Shot. Tausch: 15 Sekunden Hühnertanz.
-{A}, Shot oder Wahrheit: Was weiß hier noch niemand über dich?
-{A}, Shot auf deinen gebrochenen Vorsatz. Tausch: Mach 20 Sekunden Hampelmänner.
+Alle trinken einen Shot. Tausch: zehn Kniebeugen, laut gezählt.
+Alle trinken einen Shot auf das alte Jahr. Tausch: Halte ihm eine kurze Abschiedsrede.
+Alle trinken einen Shot auf ihre gebrochenen Vorsätze. Tausch: Gestehe, welchen Vorsatz du zuerst gebrochen hast.
+Alle trinken einen Shot und schauen sich dabei tief in die Augen. Tausch: 15 Sekunden Hühnertanz.
+{A} spricht einen Trinkspruch, dann trinken alle einen Shot. Tausch: Sing eine Strophe eines Liedes, das {A} aussucht.
+Alle trinken einen Shot mit der schwachen Hand. Tausch: 20 Sekunden Hampelmänner.
+Alle trinken einen Shot auf {A}. Tausch: Sag {A} drei ehrliche Komplimente.
+Alle trinken gleichzeitig einen Shot, {A} zählt von 3 runter. Tausch: Verrate etwas, das hier noch niemand über dich weiß.
 `;
 
 /* MINISPIEL-INHALTE */
@@ -660,7 +660,7 @@ function shotPlan(){const n=Math.floor(S.len/EVERY.shot[S.crash]+Math.random());
 function snap(){const {hist,set,party,...r}=S;S.hist=[...hist,JSON.stringify(r)].slice(-15)}
 function next(skip){
   stop();if(S.cur)snap();
-  const c=S.cur;
+  const c=S.cur;if(skip&&c?.k==='shot')c.drank.forEach(id=>drink(id,-1,'shots'));
   if(c&&(c.k==='card'||c.k==='shot')&&!skip){
     S.rules.forEach(r=>r.left--);
     S.rules.filter(r=>r.left<1).forEach(r=>S.queue.push({k:'end',text:r.e,who:r.who}));
@@ -680,7 +680,7 @@ function next(skip){
   else if(S.since.mini>=EVERY.mini){S.since.mini=0;S.cur=newMini()}
   else if(S.set.shots&&S.shotAt.includes(S.n)){
     S.shotAt=S.shotAt.filter(x=>x!==S.n);if(!S.shotDeck.length)S.shotDeck=mix(SHOT.keys());
-    const i=S.shotDeck.pop();S.cur={k:'shot',i,who:pickPlayers(/\{B\}/.test(SHOT[i].t)?2:1),drank:[]};
+    const i=S.shotDeck.pop();S.cur={k:'shot',i,who:/\{A\}/.test(SHOT[i].t)?pickPlayers(1):[],drank:S.P.map(p=>p.id)};S.P.forEach(p=>drink(p.id,1,'shots'));
   }else S.cur=drawCard();
   draw(true);
 }
@@ -808,10 +808,10 @@ function game(anim){
   else if(c.k==='end')b=`<div class="karte" data-a="next">${ART.Regel}<h2>Regel vorbei</h2><p class="text">${fill(c.text,c.who)}</p></div>${foot('Weiter',false)}`;
   else{
     const d=cardOf(c),shot=c.k==='shot';
-    b=`<div class="karte" data-a="next">${ART[shot?'Aufgabe':d.art]}${shot?'<h2>Shot-Karte</h2>':`<p class="art">${d.art}</p>`}
+    b=`<div class="karte" data-a="next">${ART[shot?'Duell':d.art]}${shot?'<h2>Shotrunde</h2>':`<p class="art">${d.art}</p>`}
     <p class="text ${d.t.length>125?'lang':''}">${fill(d.t,c.who)}</p>${d.r?`<p class="klein">Gilt ${d.r} Karten lang. Die App sagt euch, wann Schluss ist.</p>`:''}
     ${d.time?`<button class="uhr" data-a="timer" data-s="${d.time}">${d.time} Sekunden starten</button>`:''}</div>
-    ${shot?chips(c.drank,'Wer trinkt den Shot?'):d.lv?chips(c.drank,`Wer trinkt ${sips(amount(d.lv))}?`):''}${foot()}`;
+    ${shot?chips(c.drank,'Wer tauscht, tippt sich ab:'):d.lv?chips(c.drank,`Wer trinkt ${sips(amount(d.lv))}?`):''}${foot()}`;
   }
   app.innerHTML=`<section class="seite spiel ${anim?'neu':''}">${top_()}${b}</section>`;clock();fit();
   if(anim)c.k==='end'?snd.end():c.k==='shot'?snd.cork():snd.card();
@@ -838,7 +838,7 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shotrunden','Selten und für alle, gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}

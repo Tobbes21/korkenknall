@@ -252,16 +252,16 @@ Reihum: Nennt Dinge, die harmlos sind, aber versaut klingen, zum Beispiel „St�
 {A}, küss, heirate, meide: {B} sucht drei Promis aus, du verteilst. Weigerung kostet {3}.
 `};
 
-/* Shot-Karten: alle Töne, sehr selten. Immer gegen eine Aufgabe tauschbar. */
+/* Shotrunden: alle Töne, sehr selten, immer für alle. Jede Person kann einzeln gegen die Aufgabe tauschen. */
 const SHOTS = `
-{A}, dieser Shot gehört dir. Tausch: Sing stattdessen 20 Sekunden ein Lied, das {B} aussucht.
-{A} und {B}: ein Shot zusammen. Tausch: Tanzt 20 Sekunden miteinander, ohne zu lachen.
-{A}, trink einen Shot oder lass {B} eine Frage stellen, die du ehrlich beantworten musst.
-{A}, Shot auf das alte Jahr. Tausch: Halte ihm eine 20-sekündige Abschiedsrede.
-{A}, bestimm eine Person für einen Shot. Tausch für sie: zehn Kniebeugen, laut gezählt.
-Wer von {A} und {B} bei Schere, Stein, Papier verliert, bekommt einen Shot. Tausch: 15 Sekunden Hühnertanz.
-{A}, Shot oder Wahrheit: Was weiß hier noch niemand über dich?
-{A}, Shot auf deinen gebrochenen Vorsatz. Tausch: Mach 20 Sekunden Hampelmänner.
+Alle trinken einen Shot. Tausch: zehn Kniebeugen, laut gezählt.
+Alle trinken einen Shot auf das alte Jahr. Tausch: Halte ihm eine kurze Abschiedsrede.
+Alle trinken einen Shot auf ihre gebrochenen Vorsätze. Tausch: Gestehe, welchen Vorsatz du zuerst gebrochen hast.
+Alle trinken einen Shot und schauen sich dabei tief in die Augen. Tausch: 15 Sekunden Hühnertanz.
+{A} spricht einen Trinkspruch, dann trinken alle einen Shot. Tausch: Sing eine Strophe eines Liedes, das {A} aussucht.
+Alle trinken einen Shot mit der schwachen Hand. Tausch: 20 Sekunden Hampelmänner.
+Alle trinken einen Shot auf {A}. Tausch: Sag {A} drei ehrliche Komplimente.
+Alle trinken gleichzeitig einen Shot, {A} zählt von 3 runter. Tausch: Verrate etwas, das hier noch niemand über dich weiß.
 `;
 
 /* MINISPIEL-INHALTE */
