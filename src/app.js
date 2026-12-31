@@ -17,7 +17,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=id=>S.P.find(p=>p.id===id);
 const nm=id=>esc(P(id)?.name??'Jemand');
 const amount=l=>SIPS[S.crash][l];
-const sips=n=>n+(n===1?' Schluck':' Schlucke');
+const sips=n=>n+(n===1?' Schluck':' Schlücke');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function load(d){
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
@@ -197,8 +197,8 @@ function toneView(){
 }
 function crashView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="toTone">Zurück</button><h1>Wie viel trinkt ihr?</h1><p style="margin-top:8px">Die Aufgaben sind gleich. Alles geht auch alkoholfrei, und jede Karte lässt sich überspringen. Für den Ton: Stummschalter aus, Lautstärke hoch.</p></header>
-  <button class="feld" style="background:${color(S.tone)}" data-a="crash" data-v="0"><b>Normal</b>1 bis 3 Schlucke pro Aufgabe, Shots sehr selten</button>
-  <button class="feld" style="background:${color('shot')}" data-a="crash" data-v="1"><b>Crashout</b>2 bis 5 Schlucke pro Aufgabe, Shots etwas öfter</button></section>`;
+  <button class="feld" style="background:${color(S.tone)}" data-a="crash" data-v="0"><b>Normal</b>1 bis 3 Schlücke pro Aufgabe, Shots sehr selten</button>
+  <button class="feld" style="background:${color('shot')}" data-a="crash" data-v="1"><b>Crashout</b>2 bis 5 Schlücke pro Aufgabe, Shots etwas öfter</button></section>`;
 }
 function lenView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="toCrash">Zurück</button><h1>Wie lange?</h1><p style="margin-top:8px">Dazu kommt nach je drei Karten ein Minispiel und zur Halbzeit eine Wasserrunde.</p></header>
@@ -245,7 +245,7 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
@@ -264,7 +264,7 @@ const MINI={
   tipp:{name:'Tipp-Sprint',n:4,how:w=>`${w.join(', ')} sind dran. Wer tippt in 5 Sekunden am häufigsten? Mit den wenigsten Treffern trinkt man <u>${sips(amount(2))}</u>.`,run:tipp},
   impostor:{name:'Impostor',n:8,min:3,how:()=>`Alle sehen geheim dasselbe Wort, nur der Impostor nicht. Er bekommt einen kleinen Tipp und muss bluffen. Reihum sagt jede Person ein Wort dazu, dann stimmt ihr ab.`,run:impostor},
   tabu:{name:'Tabu',n:1,ok:'Wort zeigen',how:w=>`${w[0]} erklärt. Nimm das Handy so, dass nur du es siehst. Erkläre das Wort, ohne die verbotenen Wörter zu sagen. Achtung: Sobald du auf „Wort zeigen“ tippst, laufen die 20 Sekunden. Wird es erraten, verteilst du <u>${sips(amount(3))}</u>. Sonst trinkst du sie.`,run:tabu},
-  pferde:{name:'Pferderennen',n:8,how:()=>`Alle setzen nacheinander Schlucke auf ein Pferd. Wer auf das Siegerpferd gesetzt hat, verteilt den Einsatz. Alle anderen trinken ihren Einsatz selbst.`,run:pferde},
+  pferde:{name:'Pferderennen',n:8,how:()=>`Alle setzen nacheinander Schlücke auf ein Pferd. Wer auf das Siegerpferd gesetzt hat, verteilt den Einsatz. Alle anderen trinken ihren Einsatz selbst.`,run:pferde},
   korken:{name:'Korken-Roulette',n:8,how:()=>`Eine der Flaschen steht unter Druck. Tippt reihum eine an und gebt das Handy weiter. Bei wem der Korken knallt, trinkt <u>${sips(amount(3))}</u>.`,run:korken},
   schaetz:{name:'Schätzfrage',n:8,how:()=>`Alle geben nacheinander ihren Tipp ein, ohne ihn zu verraten. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:schaetz},
   kette:{name:'Merkkette',n:1,how:w=>`${w[0]} schaut genau hin: Die Felder leuchten nacheinander auf, dann tippst du sie in derselben Reihenfolge nach. Die Kette wird immer länger. Bei einem Fehler trinkst du <u>${sips(amount(2))}</u>. Schaffst du 8 Felder, verteilst du <u>${sips(amount(3))}</u>.`,run:kette},
@@ -404,7 +404,7 @@ function pferde(){
       x.forEach((_,k)=>{x[k]+=v[k];els[k].style.left=`calc((100% - 78px) * ${Math.min(1,x[k]/100)})`});
       const m=Math.max(...x);if(m>=100){won=x.indexOf(m);snd.yay();after(1300,done)}})});
     const done=()=>{const W=bets.filter(b=>b[1]===won),L=bets.filter(b=>b[1]!==won),l=b=>`${u(nm(b[0]))} ${b[2]}`;
-      result(`${HORSES[won][0]} gewinnt`,`${W.length?`Schlucke verteilen: ${W.map(l).join(', ')}.`:'Niemand lag richtig.'}${L.length?`<br>Schlucke trinken: ${L.map(l).join(', ')}.`:' Niemand trinkt.'}`,{pay:L.map(b=>[b[0],b[2]]),win:W.map(b=>b[0])})}};
+      result(`${HORSES[won][0]} gewinnt`,`${W.length?`Schlücke verteilen: ${W.map(l).join(', ')}.`:'Niemand lag richtig.'}${L.length?`<br>Schlücke trinken: ${L.map(l).join(', ')}.`:' Niemand trinkt.'}`,{pay:L.map(b=>[b[0],b[2]]),win:W.map(b=>b[0])})}};
   bet(0);
 }
 const BOTTLE='<svg viewBox="0 0 60 150"><path class="k" fill="#d9a25f" d="M21 4c0-5 18-5 18 0v14H21z"/><path fill="#f6c945" d="M22 16h16v30H22z"/><path fill="#0c5a41" d="M22 46h16c0 16 14 20 14 40v60H8V86c0-20 14-24 14-40z"/><path fill="#fff6dc" d="M8 96h44v30H8z"/></svg>';
