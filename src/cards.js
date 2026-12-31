@@ -5,6 +5,7 @@
    Zwei Regeln derselben Gruppe laufen nie gleichzeitig. */
 const CARDS = {
 harmlos: `
+Hängt an jeden Satz „oder wat“. Wer es vergisst, trinkt {1}. ~r5|sprache|Schluss mit „oder wat“.
 Alle flüstern ab jetzt. Wer laut wird, trinkt {2}. ~r5|sprache|Ihr dürft wieder normal laut reden.
 Niemand darf mehr „ja“ oder „nein“ sagen. Jeder Ausrutscher kostet {1}. ~r6|wort|„Ja“ und „nein“ sind wieder erlaubt.
 Alle trinken nur noch mit der schwachen Hand. Wer es vergisst, trinkt {2} extra. ~r6|hand|Ihr dürft wieder mit jeder Hand trinken.
@@ -23,8 +24,8 @@ Jeder Satz von {A} endet mit „und das ist Fakt“. Vergessen kostet {1}. ~r5|s
 {A} und {B}: Starrduell. Wer zuerst lacht oder wegschaut, trinkt {3}.
 {A} und {B}: Schere, Stein, Papier, zwei Siege reichen. Wer verliert, trinkt {3}.
 {A} und {B}: Armdrücken mit der schwachen Hand. Wer verliert, trinkt {2}.
-{A} und {B}: Nennt abwechselnd Automarken. Wer stockt, trinkt {2}.
-{A} und {B}: Nennt abwechselnd Dinge, die man an Silvester braucht. Wer stockt, trinkt {2}. ~s
+{A} und {B}: Nennt abwechselnd Automarken. Wer stockt oder etwas wiederholt, trinkt {2}.
+{A} und {B}: Nennt abwechselnd Dinge, die man an Silvester braucht. Wer stockt oder etwas wiederholt, trinkt {2}. ~s
 {A} und {B}: Steht auf einem Bein. Wer zuerst wackelt, trinkt {2}.
 {A} und {B}: Führt einen Handschlag vor, den ihr jetzt erfindet. Zehn Sekunden Zeit, sonst trinkt ihr beide {2}. ~t10
 {A} und {B}: Sagt gleichzeitig eine Zahl von 1 bis 5. Gleiche Zahl: alle anderen trinken {3}. Sonst trinkt ihr {1}. ~m3
@@ -40,7 +41,6 @@ Jeder Satz von {A} endet mit „und das ist Fakt“. Vergessen kostet {1}. ~r5|s
 {A}, zeig das peinlichste Selfie, das du freiwillig zeigst. Die Runde vergibt Noten. Verweigern kostet {3}.
 {A}, erzähl einen Witz. Lacht niemand, trinkst du {2}. Lacht jemand, trinkt diese Person {2}.
 {A}, verkauf der Runde dein Getränk in 20 Sekunden wie im Teleshopping. Wer es kaufen würde, trinkt {1}. Kauft niemand, trinkst du {3}. ~t20
-{A}, erkläre das Wort „Raclette“, ohne „Käse“, „Pfanne“ oder „Essen“ zu sagen. Sonst {2}. ~s
 {A}, erfinde sofort einen Trinkspruch, der sich reimt. Kein Reim, {3}. ~s
 {A}, nenne in 10 Sekunden sieben Länder, die mit einem Vokal anfangen. Sonst {2}. ~t10
 {A}, nenne in 10 Sekunden sechs Käsesorten. Sonst {2}. ~t10
@@ -76,20 +76,21 @@ Alle, die ihren Vorsatz vom letzten Silvester gebrochen haben, trinken {3}. ~s
 Alle, die dieses Jahr umgezogen sind oder den Job gewechselt haben, trinken {2}. ~s
 Alle, die mehr als 20 ungelesene Nachrichten haben, trinken {3}.
 Alle, die heute etwas Neues tragen, trinken {2}. ~s
-Reihum: Nennt etwas, das glitzert. Wer stockt oder wiederholt, trinkt {2}. {A} fängt an. ~s
-Reihum: Nennt Filme mit einer Zahl im Titel. Wer stockt, trinkt {2}. {A} fängt an.
+Reihum: Nennt etwas, das glitzert. Wer stockt oder etwas wiederholt, trinkt {2}. {A} fängt an. ~s
+Reihum: Nennt Filme mit einer Zahl im Titel. Wer stockt oder etwas wiederholt, trinkt {2}. {A} fängt an.
 Reihum: Zählt gemeinsam bis 20. Bei jeder Zahl mit 3 oder durch 3 teilbar klatscht ihr. Fehler kosten {2}. {A} fängt an.
 Reihum: Ein Wort pro Person, zusammen wird es eine Geschichte. Wer sie ruiniert, trinkt {2}. {A} fängt an.
 Reihum: Nennt etwas, das dieses Jahr passiert ist. Wer nichts mehr weiß, trinkt {3}. {A} fängt an. ~s
 Reihum: „Ich packe meinen Koffer“ für die perfekte Silvesterparty. Wer etwas vergisst, trinkt {3}. {A} fängt an. ~s
 La-Ola-Welle, drei Runden im Kreis, immer schneller. Wer sie unterbricht, trinkt {2}. {A} startet. ~m3
-Kategorie nach Wahl: {A} nennt eine, alle antworten reihum. Wer stockt, trinkt {3}.
+Kategorie nach Wahl: {A} nennt eine, alle antworten reihum. Wer stockt oder etwas wiederholt, trinkt {3}.
 {A}, was war dein bester Moment dieses Jahr? Ehrlich erzählen und {3} verteilen. Oder ausweichen und {3} trinken. ~s
 `,
 frech: `
+Hängt an jeden Satz „oder wat“. Wer es vergisst, trinkt {1}. ~r5|sprache|Schluss mit „oder wat“.
 Alle flüstern ab jetzt wie bei einem schmutzigen Geheimnis. Wer laut wird, trinkt {2}. ~r5|sprache|Ihr dürft wieder normal laut reden.
 {A} ist beleidigt und antwortet auf alles mit „Mir doch egal“. Jede andere Antwort kostet {2}. ~r5|sprache|{A} darf wieder nett sein.
-{A} ist Fragemeister. Wer {A} eine Frage beantwortet, trinkt {2}. ~r6|wort|{A} ist nicht mehr Fragemeister.
+{A} ist Fragemeister. Wer auf eine Frage von {A} antwortet, trinkt {2}. Nur wer mit einer Gegenfrage reagiert, ist sicher. ~r6|wort|{A} ist nicht mehr Fragemeister.
 Wer „trinken“ oder „Schluck“ sagt, trinkt {2}. Vorlesen zählt nicht. ~r6|wort|„Trinken“ und „Schluck“ sind wieder erlaubt.
 {A} und {B} dürfen sich nicht ansehen. Jeder Blickkontakt kostet beide {1}. ~r5|paar|{A} und {B} dürfen sich wieder in die Augen schauen.
 {A} ist Butler und schenkt allen nach. Wer sich selbst einschenkt, trinkt {2} extra. ~r6|dienst|{A} hat Feierabend als Butler.
@@ -123,7 +124,7 @@ Handys liegen gestapelt in der Mitte, dieses ausgenommen. Wer zuerst zugreift, t
 {A}, ruf jemanden an und sing „Happy Birthday“, obwohl niemand Geburtstag hat. Oder trink {3}.
 {A}, lies die letzte Sprachnachricht vor, als wäre sie ein Drama auf der Bühne. Oder trink {3}.
 {A}, zeig deinen letzten Onlinekauf oder trink {3}.
-{A}, lass die Runde deine Frisur neu stylen. Bleibt bis zur nächsten Wasserrunde so. Oder trink {3}.
+{A}, lass die Runde deine Frisur neu stylen. Bleibt bis zum Ende des Spiels so. Oder trink {3}.
 {A}, twerke, moonwalke oder floss zehn Sekunden. Oder trink {3}. ~t10
 {A}, mach {B} so übertrieben Komplimente, dass jemand rot wird. Klappt es, trinkt {B} {2}. Sonst du. ~t20
 {A}, tausch ein Kleidungsstück oder Accessoire mit {B}. Wer sich weigert, trinkt {3}.
@@ -135,9 +136,9 @@ Handys liegen gestapelt in der Mitte, dieses ausgenommen. Wer zuerst zugreift, t
 {A} und {B}: Wer hat mehr ungelesene Nachrichten? Diese Person trinkt {2}.
 {A} und {B}: Wer hat den niedrigeren Akkustand? Diese Person trinkt {3}.
 {A} und {B}: Diskutiert, wer von euch die schlimmere Ex-Geschichte hat. Die Runde entscheidet, wer verliert, trinkt {2}. ~m3
-{A} und {B}: Nennt abwechselnd Ausreden, um eine Party früher zu verlassen. Wer stockt, trinkt {2}. ~s
-{A} und {B}: Nennt abwechselnd Dinge, die man nie zur Schwiegermutter sagt. Wer stockt, trinkt {3}.
-{A} und {B}: Beantwortet gleichzeitig, wer von euch der größere Chaot ist. Seid ihr uneinig, trinkt ihr beide {2}.
+{A} und {B}: Nennt abwechselnd Ausreden, um eine Party früher zu verlassen. Wer stockt oder etwas wiederholt, trinkt {2}. ~s
+{A} und {B}: Nennt abwechselnd Dinge, die man nie zur Schwiegermutter sagt. Wer stockt oder etwas wiederholt, trinkt {3}.
+{A} und {B}: Wer von euch ist chaotischer? Zählt bis 3 und zeigt gleichzeitig auf die Person. Seid ihr euch nicht einig, trinkt ihr beide {2}.
 {A} und {B}: Rap-Battle, jede Seite zwei Zeilen. Der Applaus entscheidet, wer verliert, trinkt {3}. ~m3
 Stimmt ab: Wer schreibt heute Nacht als Erstes dem oder der Ex? Die Person trinkt {3}. ~m3 ~s
 Stimmt ab: Wer hat den schlechtesten Geschmack bei Dates? Die Person trinkt {3}. ~m3
@@ -160,21 +161,22 @@ Alle, die schon einmal auf einer Firmenfeier negativ aufgefallen sind, trinken {
 Alle, die bei der Arbeit oder im Unterricht schon eingeschlafen sind, trinken {2}.
 Alle, die in den letzten 24 Stunden gelogen haben, trinken {2}. Wer nicht trinkt, lügt vermutlich gerade.
 Reihum: Nennt schlechte Anmachsprüche. Wer keinen mehr hat, trinkt {3}. {A} fängt an.
-Reihum: Nennt etwas, das man an Silvester bereut. Wer stockt, trinkt {2}. {A} fängt an. ~s
+Reihum: Nennt etwas, das man an Silvester bereut. Wer stockt oder etwas wiederholt, trinkt {2}. {A} fängt an. ~s
 Reihum: Jede Person nennt einen Vorsatz für die Person links von ihr. Der gemeinste gewinnt und verteilt {3}. {A} fängt an. ~m3 ~s
-Reihum: Nennt Gründe, warum {A} noch nicht berühmt ist. Wer stockt, trinkt {2}. ~m3
+Reihum: Nennt Gründe, warum {A} noch nicht berühmt ist. Wer stockt oder etwas wiederholt, trinkt {2}. ~m3
 Gerichtsverhandlung: {A} ist angeklagt, die Runde erfindet das Verbrechen. Überzeugt die Verteidigung nicht, {3}. ~t30 ~m3
 {A}, wem hier würdest du dein Handy entsperrt geben? Tu es für 15 Sekunden oder trink {3}. ~t15
 {A}, sag deinen Vorsatz fürs neue Jahr. Glaubt dir die Runde nicht, trinkst du {3}. ~s
 {A}, fass dein Liebesleben dieses Jahr in einem Filmtitel zusammen. Oder trink {3}. ~s
 `,
 ab18: `
+Hängt an jeden Satz „oder wat“. Wer es vergisst, trinkt {1}. ~r5|sprache|Schluss mit „oder wat“.
 {A} flirtet mit jedem Satz. Wer dabei rot wird oder lacht, trinkt {2}. ~r5|sprache|{A} darf wieder ohne Flirten reden.
 Alle flüstern ab jetzt so verführerisch wie möglich. Normale Stimme kostet {2}. ~r5|sprache|Ihr dürft wieder normal reden.
 {A} und {B} sind ab jetzt ein Paar und nennen sich nur „Schatz“. Vergessen kostet {2}. ~r6|paar|{A} und {B} sind wieder getrennt.
 Hängt an jeden Satz „im Bett“. Wer es vergisst, trinkt {1}. ~r4|sprache|Schluss mit „im Bett“.
 {A} und {B} halten Händchen. Wer loslässt, trinkt {3}. Kein Interesse? Einfach überspringen. ~r4|hand|{A} und {B} dürfen loslassen.
-{A} ist Fragemeister für unanständige Fragen. Wer antwortet, trinkt {2}. ~r6|wort|{A} ist nicht mehr Fragemeister.
+{A} ist Fragemeister. Wer auf eine Frage von {A} antwortet, trinkt {2}. Nur wer mit einer Gegenfrage reagiert, ist sicher. ~r6|wort|{A} ist nicht mehr Fragemeister.
 „Sex“, „heiß“ und „nackt“ sind verboten. Jedes davon kostet {2}. ~r6|wort|Alle Wörter sind wieder erlaubt.
 Zwinkert {A} dir zu, trinkst du {1}. Wer zurückzwinkert, gibt den Schluck zurück. ~r6|geste|{A} hat ausgezwinkert.
 Vor jedem Trinken seht ihr jemandem tief in die Augen. Vergessen kostet {2}. ~r5|hand|Ihr dürft wieder ohne Blickkontakt trinken.
@@ -201,28 +203,27 @@ Wer lacht, sobald etwas zweideutig klingt, trinkt {1}. {A} ist Schiedsrichter. ~
 {A}, was würdest du beim ersten Date nie zugeben? Gib es jetzt zu oder trink {3}.
 {A}, nenne deinen Beziehungsstatus in Form eines Wetterberichts. Oder trink {2}.
 {A}, welcher Vorsatz fürs Liebesleben steht fürs neue Jahr? Ehrlich oder {3}. ~s
-{A}, bewerte dein Liebesleben dieses Jahr mit Sternen und einer kurzen Rezension. Oder trink {3}. ~s
+{A}, bewerte dein Liebesleben dieses Jahr auf einer Skala von 1 bis 10 und begründe es kurz. Oder trink {3}. ~s
 {A}, was würdest du heute Nacht nur tun, wenn es morgen niemand erfährt? Antworte oder trink {3}. ~s
 {A}, sag {B}, was an ihm oder ihr am attraktivsten ist. Oder trink {3}.
-{A}, flüstere {B} etwas Unanständiges ins Ohr. Wird {B} rot, trinkt {B} {2}. Weigerung kostet dich {3}.
+{A}, flüstere {B} etwas Unanständiges ins Ohr. Wird {B} rot oder lacht, trinkt {B} {2}. Weigerung kostet dich {3}.
 {A}, mach {B} mit dem schlechtesten Spruch an, den du kennst. Lacht {B}, trinkt {B} {3}. Sonst du.
 {A}, lies den nächstbesten Text in Sichtweite vor, als wäre er ein Erotikroman. Oder trink {3}.
-{A}, stöhne einmal so, als wäre es nur die Wärmflasche. Lacht die Runde, trinken alle anderen {2}. Weigerung: {3}.
+{A}, stöhne so überzeugend wie möglich, als würdest du gerade die beste Massage deines Lebens bekommen. Lacht jemand, trinken alle anderen {2}. Weigerung: {3}.
 {A}, iss oder trink etwas so verführerisch wie möglich. Zehn Sekunden oder {3}. ~t10
 {A}, zieh ein Kleidungsstück deiner Wahl aus, Socken zählen. Oder trink {3}.
 {A}, tanz 15 Sekunden so, als würdest du dafür bezahlt. Oder trink {3}. ~t15
 {A}, {B} darf deine nächste Antwort in einer Dating-App oder an einen Flirt vorschlagen. Abschicken oder {3} trinken.
-{A}, erkläre „Kondom“, ohne „Sex“, „Verhütung“ oder „Gummi“ zu sagen. 20 Sekunden, sonst {2}. ~t20
 {A}, nenne in 10 Sekunden fünf Kosenamen, die wirklich jemand benutzt. Sonst {2}. ~t10
 {A}, mach eine Sexszene aus einem schlechten Film nach, nur mit Geräuschen. Oder trink {3}.
 {A}, beschreib dein letztes Mal nur mit einem Filmtitel. Oder trink {3}.
 {A}, massier {B} 20 Sekunden die Schultern, wenn {B} mag. Sonst trinkt ihr beide {2}. ~t20
 {A} und {B}: Schaut euch 20 Sekunden tief in die Augen. Wer lacht, trinkt {3}. ~t20
 {A} und {B}: Stoßt mit verschränkten Armen an und trinkt beide {2}. ~s
-{A} und {B}: Nennt abwechselnd Orte, an denen man Sex haben könnte. Wer stockt, trinkt {3}.
-{A} und {B}: Nennt abwechselnd Dinge, die man im Bett besser nicht sagt. Wer stockt, trinkt {3}.
+{A} und {B}: Nennt abwechselnd Orte, an denen man Sex haben könnte. Wer stockt oder etwas wiederholt, trinkt {3}.
+{A} und {B}: Nennt abwechselnd Dinge, die man im Bett besser nicht sagt. Wer stockt oder etwas wiederholt, trinkt {3}.
 {A} und {B}: Spielt euer erstes Date nach. 30 Sekunden. Wer aus der Rolle fällt, trinkt {3}. ~t30
-{A} und {B}: Verrat auf 3 gleichzeitig: Wer flirtet besser? Uneinig heißt {2} für beide.
+{A} und {B}: Wer von euch flirtet besser? Zählt bis 3 und zeigt gleichzeitig auf die Person. Seid ihr euch nicht einig, trinkt ihr beide {2}.
 {A} und {B}: Kuss auf die Wange, wenn ihr beide mögt. Sonst trinkt ihr beide {3}.
 {A} und {B}: Schätzt gegenseitig, wie lange der letzte Kuss her ist. Wer weiter danebenliegt, trinkt {2}.
 {A} und {B}: Macht euch abwechselnd Komplimente, jedes heißer als das davor. Wer aussteigt, trinkt {3}.
@@ -245,9 +246,9 @@ Alle, die heute zu ihrer Unterwäsche extra etwas Rotes ausgesucht haben, vertei
 Alle, die schon einmal ein Date nur wegen des Essens hatten, trinken {2}.
 Alle, die einer Ex-Person noch auf Social Media folgen, trinken {3}.
 Reihum: „Ich hab noch nie …“, aber nur unanständig. Wer es schon getan hat, trinkt {2}. {A} fängt an.
-Reihum: Nennt etwas, das beim ersten Date sofort zum Abbruch führt. Wer stockt, trinkt {2}. {A} fängt an.
+Reihum: Nennt etwas, das beim ersten Date sofort zum Abbruch führt. Wer stockt oder etwas wiederholt, trinkt {2}. {A} fängt an.
 Reihum: Jede Person sagt ein Wort, zusammen wird es ein Erotikroman. Wer lacht, trinkt {2}. {A} fängt an.
-Reihum: Nennt Gegenstände in diesem Raum, die zweideutig klingen. Wer stockt, trinkt {2}. {A} fängt an.
+Reihum: Nennt Dinge, die harmlos sind, aber versaut klingen, zum Beispiel „Ständer“ oder „Dose“. Wer stockt oder etwas wiederholt, trinkt {2}. {A} fängt an.
 {A}, küss, heirate, meide: {B} sucht drei Promis aus, du verteilst. Weigerung kostet {3}.
 `};
 
@@ -265,11 +266,55 @@ Wer von {A} und {B} bei Schere, Stein, Papier verliert, bekommt einen Shot. Taus
 
 /* MINISPIEL-INHALTE */
 const BOMB = {
+normal:'Automarken|Obstsorten|Gemüsesorten|Hauptstädte|Sportarten|Berufe|Eissorten|Musikinstrumente|Dinge im Badezimmer|Dinge im Supermarkt|Hunderassen|Fast-Food-Ketten|Fußballvereine|Kartenspiele und Brettspiele|Dinge aus Holz|Körperteile|Schulfächer|Biersorten und Biermarken|Cocktails|Urlaubsländer|Dinge am Strand|Werkzeuge|Superhelden|Märchen|Schokoriegel|Apps auf dem Handy|Deutsche Rapper|Dinge, die rot sind|Nudelsorten|Vornamen mit M'.split('|'),
 harmlos:'Dinge im Kühlschrank|Raclette-Zutaten|Getränke|Städte in Deutschland|Weihnachtslieder|Dinge aus Gold|Tiere im Zoo|Netflix-Serien|Wintersportarten|Süßigkeiten|Dinge in der Handtasche|Berühmte Paare|Pizzabeläge|Disney-Figuren|Dinge, die knallen|Vorsätze fürs neue Jahr'.split('|'),
 frech:'Ausreden fürs Zuspätkommen|Dinge, die man heimlich googelt|Gründe, Schluss zu machen|Peinliche Bands|Schimpfwörter, die Oma benutzt|Dinge, für die man sich morgen schämt|Schlechte Tattoo-Ideen|Promis, die nerven|Dinge, die man am Ex-Partner hasst|Jobs, die niemand will|Ausreden beim Chef|Dinge, die man betrunken bestellt|Schlechte Geschenke|Dinge, die auf Partys kaputtgehen'.split('|'),
-ab18:'Kosenamen|Orte für einen Quickie|Dinge auf dem Nachttisch|Abturner|Anmachsprüche|Filme mit heißen Szenen|Wörter für Sex|Dinge, die zweideutig klingen|Gründe für einen Korb|Promis, die man nicht wegschicken würde|Unterwäsche-Arten|Dinge, die man im Bett nicht sagt|Aphrodisierendes Essen|Lügen beim ersten Date'.split('|')};
-const PAIRS = `Sekt|Bier;Raclette|Fondue;Silvester|Geburtstag;Rakete|Wunderkerze;Kater|Erkältung;Küssen|Umarmen;Sauna|Schwimmbad;Hotel|Campingplatz;Taxi|Bus;Döner|Pizza;Zahnarzt|Friseur;Oma|Lehrerin;Ex|Chef;Skifahren|Schlittschuhlaufen;Kino|Theater;Netflix|YouTube;Hund|Katze;Strand|See;Hochzeit|Beerdigung;Tattoo|Piercing;Karaoke|Konzert;Bett|Sofa;Kaffee|Energydrink;Winter|Herbst;Clown|Zauberer;Fitnessstudio|Yogakurs`.split(';').map(p=>p.split('|'));
+ab18:'Kosenamen|Orte für einen Quickie|Dinge auf dem Nachttisch|Abturner|Anmachsprüche|Filme mit heißen Szenen|Wörter für Sex|Gründe für einen Korb|Promis, die man nicht wegschicken würde|Unterwäsche-Arten|Dinge, die man im Bett nicht sagt|Aphrodisierendes Essen|Lügen beim ersten Date'.split('|')};
 const TERMS = {
 harmlos:'Feuerwerk|Bleigießen|Raclette|Schneemann|Pinguin|Dinner for One|Luftschlange|Toilettenpapier|Zahnbürste|Känguru|Harry Potter|Titanic|Spaghetti|Staubsauger|Weihnachtsmann|Dönerspieß|Rolltreppe|Waschbär|Helene Fischer|Kaugummi|Achterbahn|Mumie|Brezel|Regenschirm|Vampir|Heißluftballon|Gurkenglas|Faultier|Polonaise|Konfetti|Wackelpudding|Eiffelturm|Fernbedienung|Einhorn|Sektkorken|Schnarchen|Fahrschule|Karaoke|Socken|Kuckucksuhr|Limbo|Gartenzwerg|Dinosaurier|Mikrowelle|Schwiegermutter|Bademeister|Popcorn|Kartoffelsalat|Discokugel|Wecker'.split('|'),
 frech:'Kater|Blind Date|Steuererklärung|Filmriss|Lästern|Schwarzfahren|Betriebsfeier|Knutschfleck|Oberlehrer|Fremdschämen|Selfie-Stick|Ballermann|Rausschmeißer|Ausrede|Fettnäpfchen|Türsteher|Influencer|Seitensprung|Dramaqueen|Schnapsidee'.split('|'),
 ab18:'Kondom|One-Night-Stand|Strip-Poker|Handschellen|Tanga|Quickie|Massageöl|Dirty Talk|Freunde mit Vorzügen|FKK-Strand|Lapdance|Knutschen|Sexting|Morgenlatte|Wonderbra|Kamasutra|Walk of Shame|Reizwäsche|Vorspiel|Dating-App'.split('|')};
+
+/* Tabu: Wort|verboten,verboten,verboten */
+const TABU = {
+harmlos:'Raclette|Käse,Pfanne,Essen;Feuerwerk|Rakete,Himmel,Silvester;Sekt|Flasche,Alkohol,anstoßen;Schneemann|Winter,Karotte,bauen;Kater|Alkohol,Kopfschmerzen,Katze;Pinguin|Vogel,Eis,Antarktis;Zahnarzt|Zähne,bohren,Praxis;Oktoberfest|München,Bier,Dirndl;Staubsauger|putzen,Boden,Gerät;Weihnachtsmann|Geschenke,Bart,rot;Achterbahn|Freizeitpark,fahren,Looping;Regenschirm|nass,Wetter,Regen;Titanic|Schiff,Eisberg,Film;Wecker|aufstehen,morgens,klingeln;Kühlschrank|kalt,Küche,Essen;Horoskop|Sterne,Sternzeichen,Zukunft;Sauna|heiß,schwitzen,Handtuch;Vorsatz|neues Jahr,vornehmen,Silvester'.split(';'),
+frech:'Türsteher|Club,rein,Disco;Ausrede|Lüge,Grund,zu spät;Ex|Beziehung,Freund,Schluss;Ballermann|Mallorca,Party,saufen;Filmriss|Alkohol,vergessen,erinnern;Lästern|reden,Rücken,schlecht;Selfie|Foto,Handy,Kamera;Schwiegermutter|Mutter,heiraten,Familie;Schwarzfahren|Ticket,Bahn,Kontrolleur;Influencer|Instagram,Follower,Werbung;Steuererklärung|Geld,Finanzamt,Formular;Karaoke|singen,Mikrofon,Lied;Dixi-Klo|Festival,Toilette,stinken;Blamage|peinlich,schämen,Fehler;Schnapsidee|Alkohol,dumm,Einfall'.split(';'),
+ab18:'Kondom|Sex,Verhütung,Gummi;One-Night-Stand|Nacht,Sex,einmal;Knutschfleck|Hals,küssen,saugen;Tanga|Unterwäsche,Po,String;Striptease|ausziehen,tanzen,nackt;FKK|nackt,Strand,Kleidung;Handschellen|Polizei,fesseln,Bett;Tinder|App,Dating,wischen;Vorspiel|Sex,davor,Bett;Affäre|fremdgehen,heimlich,Partner;Massage|Rücken,Hände,kneten;Dirty Talk|reden,Bett,versaut;Walk of Shame|morgens,nach Hause,Sex;Aphrodisiakum|Lust,Essen,Austern;Freundschaft plus|Sex,Freunde,Beziehung'.split(';')};
+/* Impostor: Wort|Tipp für den Impostor */
+const SECRET = `Raclette|Essen;Döner|Essen;Pizza|Essen;Sushi|Essen;Currywurst|Essen;Popcorn|Snack;Nutella|Süßes;Gummibärchen|Süßes;Spargel|Gemüse;Sekt|Getränk;Glühwein|Getränk;Kaffee|Getränk;Energydrink|Getränk;Feuerwerk|Silvester;Wunderkerze|Silvester;Dinner for One|Silvester;Bleigießen|Silvester;Weihnachtsbaum|Feiertag;Osterhase|Feiertag;Halloween|Feiertag;Pinguin|Tier;Faultier|Tier;Giraffe|Tier;Hai|Tier;Wespe|Tier;Zahnarzt|Beruf;Polizist|Beruf;Clown|Beruf;Bademeister|Beruf;Influencer|Beruf;Sauna|Ort;Friedhof|Ort;Flughafen|Ort;Fitnessstudio|Ort;Freibad|Ort;Mallorca|Reise;Paris|Reise;Campingplatz|Reise;Kreuzfahrt|Reise;Harry Potter|Film;Titanic|Film;Star Wars|Film;Shrek|Film;Der König der Löwen|Film;Kopfhörer|Gegenstand;Zahnbürste|Gegenstand;Klopapier|Gegenstand;Regenschirm|Gegenstand;Wecker|Gegenstand;Skifahren|Sport;Boxen|Sport;Yoga|Sport;Bowling|Sport;Karaoke|Party;Türsteher|Party;Kater|Party;Hochzeit|Anlass;Erstes Date|Anlass;Führerschein|Alltag;Steuererklärung|Alltag;Tattoo|Körper;Sonnenbrand|Körper;Knutschfleck|Körper`.split(';');
+/* Schätzfragen: Frage|Antwort|Einheit */
+const GUESS = `Wie viele Knochen hat ein erwachsener Mensch?|206|Knochen
+Wie viele Tasten hat ein normales Klavier?|88|Tasten
+Wie hoch ist der Eiffelturm mit Antenne?|330|Meter
+Wie viele Stufen hat der Eiffelturm bis zur Spitze?|1665|Stufen
+Wie hoch ist die Zugspitze?|2962|Meter
+Wie hoch ist der Mount Everest?|8849|Meter
+Wie hoch ist der Kölner Dom?|157|Meter
+Wie viele Stufen führen auf den Südturm des Kölner Doms?|533|Stufen
+Wie hoch ist der Berliner Fernsehturm?|368|Meter
+Wie hoch ist der Burj Khalifa in Dubai?|828|Meter
+Wie hoch ist die Freiheitsstatue mit Sockel?|93|Meter
+Wie viele Minuten hat ein Tag?|1440|Minuten
+Wie viele Stunden hat ein Jahr mit 365 Tagen?|8760|Stunden
+Wie viele Felder hat ein Schachbrett?|64|Felder
+Wie viele Mitgliedsstaaten hat die UNO?|193|Staaten
+Wie viele Staaten liegen in Afrika, gezählt nach der UNO?|54|Staaten
+In welchem Jahr sank die Titanic?|1912|
+In welchem Jahr kam das erste iPhone auf den Markt?|2007|
+In welchem Jahr betrat der erste Mensch den Mond?|1969|
+In welchem Jahr fand das erste Oktoberfest statt?|1810|
+In welchem Jahr wurde die deutsche Fassung von „Dinner for One“ aufgezeichnet?|1963|
+In welchem Jahr kam der erste James-Bond-Kinofilm heraus?|1962|
+Wie viele Meter hat ein Marathon?|42195|Meter
+Wie groß ist der Erdumfang am Äquator?|40075|Kilometer
+Wie weit ist der Mond im Durchschnitt entfernt?|384400|Kilometer
+Wie viele Punkte sind auf einem Würfel insgesamt?|21|Punkte
+Wie viele normale Flaschen Sekt passen in eine Nebukadnezar-Flasche?|20|Flaschen
+Bei wie viel Grad siedet reiner Alkohol?|78|Grad
+Wie viele Buchstaben hat „Silvesterfeuerwerk“?|18|Buchstaben
+Wie alt wurde Mozart?|35|Jahre
+Wie viele Monate ist eine Elefantenkuh ungefähr schwanger?|22|Monate
+Wie viele Punkte schafft man beim Darts höchstens mit drei Pfeilen?|180|Punkte
+Wie viele Punkte hat ein perfektes Bowlingspiel?|300|Punkte
+Wie hoch hängt ein Basketballkorb?|305|Zentimeter
+Wie breit ist ein Fußballtor?|732|Zentimeter`.split('\n');

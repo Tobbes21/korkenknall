@@ -4,8 +4,12 @@ const $=s=>document.querySelector(s), app=$('#bild'), sheet=$('#blatt'), night=$
 const KEY='korkenknall1';
 const TONES={harmlos:['Harmlos','Lustig, für jede Runde','#1fe0c4'],frech:['Frech','Peinliche Fragen und Sticheleien','#ff8a1f'],ab18:['Ab 18','Flirten und Anzügliches, nur für Erwachsene','#ff5c93']};
 const SIPS={0:[0,1,2,3],1:[0,2,3,5]};           // Normal / Crashout
-const EVERY={mini:5,water:12,shot:[40,25]};      // Abstände in Karten
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,water:0,shot:0},n:0,live:0,hist:[],party:0});
+const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',end:'#fff6dc'};
+const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',end:'#fff6dc'}[k];
+const EVERY={mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
+const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
+const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:0},v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -17,7 +21,9 @@ const sips=n=>n+(n===1?' Schluck':' Schlucke');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function load(d){
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
-  if(d&&Array.isArray(d.P)){const f=fresh();S={...f,...d,set:{...f.set,...d.set}}}
+  if(d&&Array.isArray(d.P)){const f=fresh();S={...f,...d,set:{...f.set,...d.set}};
+    if(d.v!==VERSION){Object.assign(S,{v:VERSION,deck:{},bags:{},bag:[],shotDeck:[],shotAt:[],hist:[],rules:[],queue:[],keep:null,since:{mini:0},cur:null});
+      if(!d.len)S.len=(d.n||0)+40;if(S.P.length<2)S.live=0;S.cur=S.live?drawCard():null}}
 }
 
 /* ---------- Karten lesen ---------- */
@@ -43,6 +49,8 @@ function pickPlayers(n){
 function fill(t,who){
   return esc(t).replace(/\{([AB123])\}/g,(m,x)=>x>0?`<u>${sips(amount(x))}</u>`:`<u>${nm(who[x==='A'?0:1])}</u>`);
 }
+/* Zufällig ziehen, ohne Wiederholung, bis alles einmal dran war */
+function pull(key,list){let b=S.bags[key];if(!b?.length)b=S.bags[key]=mix(list.keys());return list[b.pop()]??list[0]}
 function drawCard(){
   const all=DECK[S.tone], keys=S.rules.map(r=>r.k);
   const ok=i=>{const c=all[i];return c&&c.min<=S.P.length&&!(c.r&&(S.rules.length>1||keys.includes(c.k)||S.lastRule))};
@@ -56,8 +64,10 @@ function drawCard(){
 const cardOf=x=>x.k==='shot'?SHOT[x.i]:DECK[x.tone][x.i];
 
 /* ---------- Ablauf ---------- */
-function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:[],rules:[],hist:[],n:0,since:{mini:0,water:0,shot:0},bag:[],lastRule:false});
+function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:[],rules:[],hist:[],n:0,since:{mini:0},bag:[],lastRule:false,water:0,shotAt:shotPlan()});
   S.P.forEach(p=>Object.assign(p,{sips:0,shots:0,wins:0,turns:0}));next(true)}
+/* Shots: im Schnitt einer pro 40 (Normal) oder 25 (Crashout) Karten, zufällig verteilt */
+function shotPlan(){const n=Math.floor(S.len/EVERY.shot[S.crash]+Math.random());return mix([...Array(S.len-4).keys()].map(i=>i+3)).slice(0,n)}
 function snap(){const {hist,set,party,...r}=S;S.hist=[...hist,JSON.stringify(r)].slice(-15)}
 function next(skip){
   stop();if(S.cur)snap();
@@ -68,17 +78,19 @@ function next(skip){
     S.rules=S.rules.filter(r=>r.left>0);
     const d=cardOf(c);
     if(d.r)S.rules.push({t:d.t,k:d.k,e:d.e,left:d.r,who:c.who});
-    S.since.mini++;S.since.water++;S.since.shot++;S.n++;
+    S.since.mini++;S.n++;
   }
   if(S.queue.length)S.cur=S.queue.shift();
-  else if(S.since.water>=EVERY.water){S.since.water=0;S.cur={k:'water'}}
+  else if(S.n>=S.len)return finish();
+  else if(!S.water&&S.n>=S.len/2){S.water=1;S.cur={k:'water'}}
   else if(S.since.mini>=EVERY.mini){S.since.mini=0;S.cur=newMini()}
-  else if(S.set.shots&&S.since.shot>=EVERY.shot[S.crash]){
-    S.since.shot=0;if(!S.shotDeck.length)S.shotDeck=mix(SHOT.keys());
+  else if(S.set.shots&&S.shotAt.includes(S.n)){
+    S.shotAt=S.shotAt.filter(x=>x!==S.n);if(!S.shotDeck.length)S.shotDeck=mix(SHOT.keys());
     const i=S.shotDeck.pop();S.cur={k:'shot',i,who:pickPlayers(/\{B\}/.test(SHOT[i].t)?2:1),drank:[]};
   }else S.cur=drawCard();
   draw(true);
 }
+function finish(){sheet.innerHTML='';S.screen='end';S.live=0;S.rules=[];draw();snd.yay()}
 function back(){
   stop();const h=S.hist.pop();if(!h)return;
   const {hist,set,party}=S;S={...JSON.parse(h),hist,set,party};draw(true);
@@ -90,21 +102,27 @@ let ac;
 function wake(){
   if(S.set.sound){try{
     if(navigator.audioSession)navigator.audioSession.type='playback';
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state!=='running')ac.resume().catch(()=>{});
+    if(ac&&stuck){ac.close().catch(()=>{});ac=null}
+    stuck=0;ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=='running'){const me=ac;ac.resume().catch(()=>{});setTimeout(()=>{if(me===ac&&ac.state!=='running')stuck=1},700)}
   }catch{}}
   if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.onrelease=()=>lock=null}).catch(()=>{});
 }
+let stuck=0;                                       // Tonausgabe hängt: beim nächsten Tippen neu starten
+/* f() sofort spielen oder sobald der Ton bereit ist (nach App-Wechsel, Anruf) */
+function ready(f){
+  if(!S.set.sound||!ac)return;if(ac.state==='running')return f();
+  const t=performance.now();ac.resume().then(()=>{if(ac?.state==='running'&&performance.now()-t<600)f()}).catch(()=>{});
+}
 let lock=null;
-function tone(f,d=.12,type='sine',v=.25,at=0,to){
-  if(!S.set.sound||!ac||ac.state!=='running')return;
+const tone=(...a)=>ready(()=>tone_(...a)),noise=(...a)=>ready(()=>noise_(...a));
+function tone_(f,d=.12,type='sine',v=.25,at=0,to){
   const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
 }
-function noise(d=.8,v=.6,cut=900,at=0){
-  if(!S.set.sound||!ac||ac.state!=='running')return;
+function noise_(d=.8,v=.6,cut=900,at=0){
   const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);
   for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
@@ -156,9 +174,10 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 /* ---------- Bildschirme ---------- */
 function draw(anim){
   save();
-  document.documentElement.style.setProperty('--ton',S.cur?.k==='water'?'#62c9ff':S.cur?.k==='shot'?'#f6c945':S.cur?.k==='end'?'#fff6dc':TONES[S.tone][2]);
+  document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:S.tone));
+  document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
-  if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='end')endView();else game(anim);
+  if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='len')lenView();else if(S.screen==='end')endView();else game(anim);
 }
 function home(){
   app.innerHTML=`<section class="seite start"><div class="bild" style="flex-basis:${S.P.length>3?190:300}px">${HERO}</div><h1>Korkenknall</h1>
@@ -171,21 +190,25 @@ const nameForm=()=>`<form id="nf"><input id="name" maxlength="12" placeholder="N
   <p id="nerr" role="status" style="color:var(--gold);font-weight:700"></p><div class="namen">${S.P.map(p=>`<button data-a="del" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${esc(p.name)}<span>×</span></button>`).join('')}</div>`;
 function toneView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="home">Zurück</button><h1>Welcher Ton?</h1></header>
-  ${Object.entries(TONES).map(([k,t])=>`<button class="feld" style="background:${t[2]}" data-a="tone" data-v="${k}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</section>`;
+  ${Object.entries(TONES).map(([k,t])=>`<button class="feld" style="background:${color(k)}" data-a="tone" data-v="${k}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</section>`;
 }
 function crashView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="toTone">Zurück</button><h1>Wie viel trinkt ihr?</h1><p style="margin-top:8px">Die Aufgaben sind gleich. Alles geht auch alkoholfrei, und jede Karte lässt sich überspringen. Für den Ton: Stummschalter aus, Lautstärke hoch.</p></header>
-  <button class="feld" style="background:${TONES[S.tone][2]}" data-a="crash" data-v="0"><b>Normal</b>1 bis 3 Schlucke pro Aufgabe, Shots sehr selten</button>
-  <button class="feld" style="background:#f6c945" data-a="crash" data-v="1"><b>Crashout</b>2 bis 5 Schlucke pro Aufgabe, Shots etwas öfter</button></section>`;
+  <button class="feld" style="background:${color(S.tone)}" data-a="crash" data-v="0"><b>Normal</b>1 bis 3 Schlucke pro Aufgabe, Shots sehr selten</button>
+  <button class="feld" style="background:${color('shot')}" data-a="crash" data-v="1"><b>Crashout</b>2 bis 5 Schlucke pro Aufgabe, Shots etwas öfter</button></section>`;
+}
+function lenView(){
+  app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="toCrash">Zurück</button><h1>Wie lange?</h1><p style="margin-top:8px">Dazu kommt nach je drei Karten ein Minispiel und zur Halbzeit eine Wasserrunde.</p></header>
+  ${Object.entries(LEN).map(([n,t],i)=>`<button class="feld" style="background:${color(['end','shot',S.tone][i])}" data-a="len" data-v="${n}"><b>${t}</b>${n} Karten</button>`).join('')}</section>`;
 }
 const chips=(on,label)=>S.set.score?`<div class="wer"><p>${label}</p><div>${S.P.map(p=>`<button data-a="drank" data-id="${p.id}" aria-pressed="${on.includes(p.id)}" class="${on.includes(p.id)?'an':''}">${esc(p.name)}</button>`).join('')}</div></div>`:'';
-const top_=()=>`<div class="kopf"><span>${TONES[S.tone][0]}, ${S.crash?'Crashout':'Normal'}</span><button data-a="menu">Menü</button></div><div id="uhr"></div>
+const top_=()=>`<div class="kopf"><span>${TONES[S.tone][0]}, ${S.crash?'Crashout':'Normal'}${S.live&&!S.cur?.solo?`, Karte ${Math.min(S.n+1,S.len)} von ${S.len}`:''}</span><button data-a="menu">Menü</button></div><div id="uhr"></div>
   <div class="regeln">${S.rules.map((r,i)=>`<button data-a="rule" data-i="${i}"><span>${fill(r.t,r.who).replace(/<\/?u>/g,'')}</span><em>noch ${r.left}</em></button>`).join('')}</div>`;
 const foot=(l='Weiter',skip=true)=>`<div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button>${skip?'<button data-a="skip">Überspringen</button>':''}<button class="weiter" data-a="next">${l}</button></div>`;
 function game(anim){
   const c=S.cur;let b;
   if(c.k==='mini')return miniIntro();
-  if(c.k==='water')b=`<div class="karte" data-a="next">${ART.water}<h2>Wasserrunde</h2><p class="text">Alle trinken ein Glas Wasser. Danach geht es weiter.</p></div>${foot('Ausgetrunken',false)}`;
+  if(c.k==='water')b=`<div class="karte" data-a="next">${ART.water}<h2>Wasserrunde</h2><p class="text">Halbzeit! Alle trinken ein Glas Wasser, dann geht es weiter.</p></div>${foot('Ausgetrunken',false)}`;
   else if(c.k==='end')b=`<div class="karte" data-a="next">${ART.Regel}<h2>Regel vorbei</h2><p class="text">${fill(c.text,c.who)}</p></div>${foot('Weiter',false)}`;
   else{
     const d=cardOf(c),shot=c.k==='shot';
@@ -219,14 +242,14 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('pastel','Pastellfarben','Sanftere Farben im Spiel')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
   <h2>Intensität</h2><div class="kachel">${['Normal','Crashout'].map((t,i)=>`<button data-a="setCrash" data-v="${i}" aria-pressed="${S.crash===i}" style="${S.crash===i?'background:var(--gold);color:var(--ink)':''}">${t}</button>`).join('')}</div>
-  <h2>Ton</h2><div class="kachel" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(TONES).map(([k,t])=>`<button data-a="setTone" data-v="${k}" aria-pressed="${S.tone===k}" style="${S.tone===k?`background:${t[2]};color:var(--ink)`:''}">${t[0]}</button>`).join('')}</div>
+  <h2>Ton</h2><div class="kachel" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(TONES).map(([k,t])=>`<button data-a="setTone" data-v="${k}" aria-pressed="${S.tone===k}" style="${S.tone===k?`background:${color(k)};color:var(--ink)`:''}">${t[0]}</button>`).join('')}</div>
   <button class="sek" data-a="settings">Einstellungen</button><button class="sek" data-a="finish">Spiel beenden und Endstand zeigen</button><div class="fuell"></div><button class="gross" data-a="close">Weiterspielen</button>`)}
-function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt es direkt.</p><div class="kachel">${Object.entries(MINI).map(([k,m])=>`<button data-a="one" data-v="${k}" ${S.P.length<(m.min||2)?'disabled':''}>${m.name}${S.P.length<(m.min||2)?'<br><small>ab 4 Leuten</small>':''}</button>`).join('')}</div><div class="fuell"></div><button class="gross" data-a="close">Zurück</button>`)}
+function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt es direkt.</p><div class="kachel">${Object.entries(MINI).map(([k,m])=>`<button data-a="one" data-v="${k}" ${S.P.length<(m.min||2)?'disabled':''}>${m.name}${S.P.length<(m.min||2)?`<br><small>ab ${m.min} Leuten</small>`:''}</button>`).join('')}</div><div class="fuell"></div><button class="gross" data-a="close">Zurück</button>`)}
 
 /* ---------- Minispiele ---------- */
 const MINI={
@@ -236,12 +259,17 @@ const MINI={
   karte:{name:'Höher oder tiefer',n:1,how:w=>`${w[0]} rät, ob die nächste Karte höher oder tiefer ist. Mit jedem Treffer steigt der Einsatz. Aussteigen heißt verteilen, falsch raten heißt trinken.`,run:hoeher},
   stopp:{name:'Stopp bei 10',n:4,how:w=>`${w.join(', ')} ${w.length>1?'sind':'ist'} dran. Stoppt die Uhr bei genau 10 Sekunden. Ab Sekunde 3 seht ihr nichts mehr. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:stopp},
   tipp:{name:'Tipp-Sprint',n:4,how:w=>`${w.join(', ')} sind dran. Wer tippt in 5 Sekunden am häufigsten? Mit den wenigsten Treffern trinkt man <u>${sips(amount(2))}</u>.`,run:tipp},
-  luegner:{name:'Lügner',n:8,min:4,how:()=>`Alle sehen geheim ein Wort, eine Person bekommt ein anderes und weiß es nicht. Beschreibt euer Wort reihum in einem Satz, dann stimmt ihr ab.`,run:luegner},
-  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy quer an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Ab 5 Treffern in 45 Sekunden verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
+  impostor:{name:'Impostor',n:8,min:3,how:()=>`Alle sehen geheim dasselbe Wort, nur der Impostor nicht. Er bekommt einen kleinen Tipp und muss bluffen. Reihum sagt jede Person ein Wort dazu, dann stimmt ihr ab.`,run:impostor},
+  tabu:{name:'Tabu',n:1,ok:'Wort zeigen',how:w=>`${w[0]} erklärt. Nimm das Handy so, dass nur du es siehst. Erkläre das Wort, ohne die verbotenen Wörter zu sagen. Achtung: Sobald du auf „Wort zeigen“ tippst, laufen die 20 Sekunden. Wird es erraten, verteilst du <u>${sips(amount(3))}</u>. Sonst trinkst du sie.`,run:tabu},
+  pferde:{name:'Pferderennen',n:8,how:()=>`Alle setzen nacheinander Schlucke auf ein Pferd. Wer auf das Siegerpferd gesetzt hat, verteilt den Einsatz. Alle anderen trinken ihren Einsatz selbst.`,run:pferde},
+  korken:{name:'Korken-Roulette',n:8,how:()=>`Eine der Flaschen steht unter Druck. Tippt reihum eine an und gebt das Handy weiter. Bei wem der Korken knallt, trinkt <u>${sips(amount(3))}</u>.`,run:korken},
+  schaetz:{name:'Schätzfrage',n:8,how:()=>`Alle geben nacheinander ihren Tipp ein, ohne ihn zu verraten. Wer am weitesten danebenliegt, trinkt <u>${sips(amount(3))}</u>.`,run:schaetz},
+  kette:{name:'Merkkette',n:1,how:w=>`${w[0]} schaut genau hin: Die Felder leuchten nacheinander auf, dann tippst du sie in derselben Reihenfolge nach. Die Kette wird immer länger. Bei einem Fehler trinkst du <u>${sips(amount(2))}</u>. Schaffst du 8 Felder, verteilst du <u>${sips(amount(3))}</u>.`,run:kette},
+  stirn:{name:'Stirnraten',n:1,how:w=>`${w[0]} hält das Handy quer an die Stirn. Die anderen erklären die Begriffe und tippen auf den Bildschirm. Bei 5 Treffern in 45 Sekunden ist sofort Schluss und es verteilt ${w[0]} <u>${sips(amount(3))}</u>, sonst trinkt ${w[0]} sie.`,run:stirn}
 };
 function newMini(g){
-  if(!g){const can=k=>S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(can);if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
-  return {k:'mini',g,who:g==='luegner'?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
+  if(!g){const can=k=>S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(k=>MINI[k]&&can(k));if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
+  return {k:'mini',g,who:MINI[g].n===8?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
 }
 function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`;fit()}
 /* Kartentext so groß wie möglich, aber immer vollständig sichtbar */
@@ -251,14 +279,15 @@ function fit(){const k=$('.karte'),t=k?.querySelector('.text');if(!t)return;
 document.fonts?.ready.then(fit);addEventListener('resize',fit);
 function miniIntro(){
   stop();const c=S.cur;if(c.done)return result(...c.res);
-  if(c.who.some(id=>!P(id))||c.who.length<Math.min(MINI[c.g].n,2)||S.P.length<(MINI[c.g].min||2))S.cur=newMini(S.P.length<(MINI[c.g].min||2)?null:c.g);
+  const solo=c.solo;if(c.who.some(id=>!P(id))||(MINI[c.g].n===8?c.who.length!==S.P.length:c.who.length<Math.min(MINI[c.g].n,2))||S.P.length<(MINI[c.g].min||2))S.cur=newMini(S.P.length<(MINI[c.g].min||2)?null:c.g);
+  if(solo)S.cur.solo=1;
   const x=S.cur,m=MINI[x.g];
-  frame(`${top_()}<div class="karte">${ART.stern}<p class="art">Minispiel</p><h2>${m.name}</h2><p class="text lang">${m.how(x.who.map(nm))}</p></div><div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button><button data-a="skip">Überspringen</button><button class="weiter" data-a="play">Start</button></div>`,'neu');clock();
+  frame(`${top_()}<div class="karte">${ART.stern}<p class="art">Minispiel</p><h2>${m.name}</h2><p class="text lang">${m.how(x.who.map(nm))}</p></div><div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button><button data-a="skip">Überspringen</button><button class="weiter" data-a="play">${m.ok||'Start'}</button></div>`,'neu');clock();
 }
 /* Ergebnis: verlierer trinken n, gewinner bekommen einen Sieg. Zählt automatisch. */
-function result(head,text,{lose=[],n=0,win=[]}={}){
+function result(head,text,{lose=[],n=0,win=[],pay=[]}={}){
   stop();const c=S.cur;
-  if(!c.done){c.done=1;c.res=[head,text];lose.forEach(id=>drink(id,n));win.forEach(id=>drink(id,1,'wins'));save()}
+  if(!c.done){c.done=1;c.res=[head,text];lose.forEach(id=>drink(id,n));pay.forEach(([id,x])=>drink(id,x));win.forEach(id=>drink(id,1,'wins'));save()}
   frame(`${top_()}<div class="karte">${ART.stern}<h2>${head}</h2><p class="text">${text}</p></div><div class="unten"><button data-a="again">Nochmal</button><button class="weiter" data-a="${c.solo?'soloEnd':'next'}">Weiter</button></div>`,'neu');clock();
 }
 const u=t=>`<u>${t}</u>`;
@@ -268,7 +297,7 @@ function pass(id,why,f,l='Bereit'){frame(`<div class="mitte"><p class="klein" st
   const t=performance.now();$('#ok').onclick=()=>{if(performance.now()-t>350)f()}}
 
 function bombe(){
-  const list=BOMB[S.tone],cat=list[rnd(list.length)],total=14000+rnd(22000),t0=performance.now();busy=true;
+  const pot=Math.random()<.5?'normal':S.tone,cat=pull('bombe-'+pot,BOMB[pot]),total=14000+rnd(22000),t0=performance.now();busy=true;
   frame(`<div class="mitte tickt">${BOMBE}<p style="font-weight:800">Nennt</p><h2 style="font-size:clamp(34px,10.5vw,48px)">${cat}</h2></div>`);
   let tock=0;
   each(60,()=>{const t=performance.now()-t0;
@@ -291,7 +320,7 @@ function rad(){
   const a=S.cur.who[0],names=Math.random()<.5;
   const F=names?S.P.map(p=>[p.name,[p.id],amount(3),`${u(nm(p.id))} trinkt ${u(sips(amount(3)))}.`])
    :[['Trinken',[a],amount(2),`${u(nm(a))} trinkt ${u(sips(amount(2)))}.`],['Verteilen',[],0,`${u(nm(a))} verteilt ${u(sips(amount(3)))}.`],['Alle',S.P.map(p=>p.id),amount(1),`Alle trinken ${u(sips(amount(1)))}.`],['Glück',[],0,`Nichts passiert. ${u(nm(a))} darf sich freuen.`],['Doppelt',[a],amount(2)*2,`${u(nm(a))} trinkt ${u(sips(amount(2)*2))}.`],['Andere',S.P.filter(p=>p.id!==a).map(p=>p.id),amount(2),`Alle außer ${u(nm(a))} trinken ${u(sips(amount(2)))}.`],['Wasser',[],0,`${u(nm(a))} trinkt ein Glas Wasser.`],['Tauschen',[],0,`${u(nm(a))} tauscht den Platz mit einer Person nach Wahl.`]];
-  const n=F.length,s=360/n,cols=['#05261d','#fff6dc','#f6c945','#d3122f'],xy=d=>{const r=(d-90)*Math.PI/180;return`${(100*Math.cos(r)).toFixed(2)} ${(100*Math.sin(r)).toFixed(2)}`};
+  const n=F.length,s=360/n,cols=S.set.pastel?['#3f6b5e','#fff6dc','#f7e3a3','#d9727f']:['#05261d','#fff6dc','#f6c945','#d3122f'],xy=d=>{const r=(d-90)*Math.PI/180;return`${(100*Math.cos(r)).toFixed(2)} ${(100*Math.sin(r)).toFixed(2)}`};
   frame(`${top_()}<div class="mitte"><h2 style="font-size:34px">${names?'Wen trifft es?':'Was passiert?'}</h2><div class="rad"><svg viewBox="-104 -104 208 208"><circle r="104" fill="#12100c"/>${F.map((f,i)=>{const ci=n%4===1&&i===n-1?1:i%4,big=n===2?'0 1 1':'0 0 1';return`<path fill="${cols[ci]}" d="M0 0L${xy(i*s)}A100 100 ${s>180?'0 1 1':'0 0 1'} ${xy((i+1)*s)}z"/><text transform="rotate(${i*s+s/2-90}) translate(92 0)" text-anchor="end" dominant-baseline="central" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="${ci===1||ci===2?'#12100c':'#fff6dc'}">${esc(f[0])}</text>`}).join('')}<circle r="12" fill="#12100c"/></svg></div></div><button class="gross" id="dreh" style="background:var(--ink);color:var(--gold)">Drehen</button>`);
   $('#dreh').onclick=e=>{if(busy)return;busy=true;e.target.disabled=true;const i=rnd(n),off=(Math.random()-.5)*s*.7;
     $('.rad svg').style.transform=`rotate(${360*6-(i*s+s/2)+off}deg)`;
@@ -302,8 +331,8 @@ function hoeher(){
   const a=S.cur.who[0],max=S.crash?6:4,L=['2','3','4','5','6','7','8','9','10','B','D','K','A'];let pot=amount(1),streak=0;
   const deck=mix([...Array(39).keys()]);let cur=deck.pop();
   const face=c=>`<div class="spielkarte ${c%3<2?'rot':''}">${L[Math.floor(c/3)]}${SUIT[c%3]}</div>`;
-  const show=msg=>{frame(`${top_()}<div class="mitte"><p style="font-weight:800;font-size:19px">${msg}</p>${face(cur)}<p style="font-weight:800;font-size:19px">Einsatz: ${sips(pot)}</p></div><div class="zwei"><button data-d="1">Höher</button><button data-d="-1">Tiefer</button></div>${streak?`<button class="leise" id="raus">Aussteigen und ${sips(pot)} verteilen</button>`:'<div class="leise"></div>'}`);
-    document.querySelectorAll('.zwei button').forEach(b=>b.onclick=()=>guess(+b.dataset.d));if(streak)$('#raus').onclick=win};
+  const show=msg=>{frame(`${top_()}<div class="mitte"><p style="font-weight:800;font-size:19px">${msg}</p>${face(cur)}<p style="font-weight:800;font-size:19px">Einsatz: ${sips(pot)}</p></div><div class="zwei"><button data-d="1">Höher</button><button data-d="-1">Tiefer</button></div><button class="raus" id="raus" ${streak?'':'disabled'}>Aussteigen<small>${streak?`und ${sips(pot)} verteilen`:'erst nach einem Treffer'}</small></button>`);
+    document.querySelectorAll('.zwei button').forEach(b=>b.onclick=()=>guess(+b.dataset.d));$('#raus').onclick=win};
   const win=()=>{snd.yay();result('Stark!',`${u(nm(a))} verteilt ${u(sips(pot))}.`,{win:[a]})};
   const guess=d=>{const nx=deck.pop(),q=Math.floor(nx/3)-Math.floor(cur/3);cur=nx;
     if(!q)return show('Gleich hoch, zählt nicht. Nochmal!');
@@ -336,14 +365,75 @@ function tipp(){
           if(l<=0){open=false;snd.boom();el.lastChild.textContent='Stopp!';el.style.background='var(--gold)';rows.push([ids[i],n,n+' Tipps']);after(1500,()=>turn(i+1))}else el.lastChild.textContent=Math.ceil(l)+' Sekunden'})}});
     })};turn(0);
 }
-function luegner(){
-  const ids=S.cur.who.filter(P),liar=ids[rnd(ids.length)],[w,x]=mix(PAIRS[rnd(PAIRS.length)]),first=ids[rnd(ids.length)];
-  const turn=i=>{if(i>=ids.length)return talk();
-    pass(ids[i],'Schau dir dein Wort allein an.',()=>{frame(`<div class="mitte"><p style="font-weight:800">Dein Wort</p><h2 style="font-size:clamp(38px,12vw,56px);overflow-wrap:anywhere">${ids[i]===liar?x:w}</h2><p style="font-weight:700">Merken, nicht verraten.</p></div><button class="gross" id="ok" style="background:var(--ink);color:var(--gold)">Verdecken</button>`);$('#ok').onclick=()=>turn(i+1)},'Wort zeigen')};
-  const talk=()=>{frame(`${top_()}<div class="karte"><h2>Wer lügt?</h2><p class="text lang">${u(nm(first))} fängt an. Beschreibt euer Wort reihum in einem Satz, zwei Runden lang. Zeigt dann auf 3 auf die verdächtige Person und tippt sie hier an.</p></div><div class="pick" style="margin-bottom:12px">${ids.map(id=>`<button data-id="${id}">${nm(id)}</button>`).join('')}</div>`);
-    document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const hit=+b.dataset.id===liar,o=ids.filter(i=>i!==liar),t=`${u(nm(liar))} hatte „${x}“, alle anderen „${w}“. `;hit?snd.yay():snd.bad();
-      result(hit?'Erwischt!':'Falsch geraten',t+(hit?`${nm(liar)} trinkt ${u(sips(amount(3)))}.`:`Alle außer ${nm(liar)} trinken ${u(sips(amount(2)))}.`),hit?{lose:[liar],n:amount(3)}:{lose:o,n:amount(2),win:[liar]})})};
+function impostor(){
+  const ids=S.cur.who.filter(P),imp=ids[rnd(ids.length)],[w,tip]=pull('impostor',SECRET).split('|'),first=ids[rnd(ids.length)];
+  const turn=i=>{if(i>=ids.length)return talk();const me=ids[i]===imp;
+    pass(ids[i],'Schau dir den nächsten Bildschirm allein an.',()=>{frame(`<div class="mitte"><p style="font-weight:800">${me?'Du bist der':'Das Wort'}</p><h2 style="overflow-wrap:anywhere">${me?'Impostor':w}</h2><p style="font-weight:700">${me?`Dein Tipp: ${tip}. Lass dir nichts anmerken.`:'Merken, nicht verraten.'}</p></div><button class="gross" id="ok" style="background:var(--ink);color:var(--gold)">Verdecken</button>`);$('#ok').onclick=()=>turn(i+1)},'Aufdecken')};
+  const all=ids.filter(i=>i!==imp),known=`${u(nm(imp))} war der Impostor, das Wort war „${w}“. `;
+  const lost=h=>{snd.bad();result(h,`${known}Alle außer ${nm(imp)} trinken ${u(sips(amount(2)))}.`,{lose:all,n:amount(2),win:[imp]})};
+  const talk=()=>{frame(`${top_()}<div class="karte"><h2>Wer ist es?</h2><p class="text lang">${u(nm(first))} fängt an. Sagt reihum ein Wort dazu, zwei Runden lang. Zeigt dann auf 3 auf die verdächtige Person und tippt sie hier an.</p></div><div class="pick">${ids.map(id=>`<button data-id="${id}">${nm(id)}</button>`).join('')}</div>`);
+    document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>+b.dataset.id===imp?caught():lost('Falsch geraten'))};
+  const caught=()=>{snd.yay();frame(`${top_()}<div class="karte"><h2>Erwischt!</h2><p class="text lang">${u(nm(imp))} hat noch eine Chance: Sag laut, welches Wort die anderen hatten. War das richtig?</p></div><div class="zwei"><button id="ja">Richtig</button><button id="nein">Falsch</button></div>`);
+    $('#ja').onclick=()=>lost('Doch gerettet');$('#nein').onclick=()=>{snd.yay();result('Überführt!',`${known}${nm(imp)} trinkt ${u(sips(amount(3)))}.`,{lose:[imp],n:amount(3),win:all})}};
   turn(0);
+}
+function tabu(){
+  const a=S.cur.who[0],pot=Math.random()<.5?'harmlos':S.tone,[w,no]=pull('tabu-'+pot,TABU[pot]).split('|');busy=true;
+  frame(`<div class="mitte"><p id="z" style="font-weight:800;font-size:24px">20</p><h2 style="overflow-wrap:anywhere">${w}</h2><p style="font-weight:800">Verboten</p><p class="tabu">${no.split(',').map(x=>`<span>${x}</span>`).join('')}</p></div><div class="zwei"><button id="ja">Erraten</button><button id="nein">Verbotenes Wort</button></div>`,'tabuf');
+  const end=performance.now()+20000;let last=20;
+  const lose=h=>{result(h,`Das Wort war „${w}“. ${u(nm(a))} trinkt ${u(sips(amount(3)))}.`,{lose:[a],n:amount(3)})};
+  $('#ja').onclick=()=>{snd.yay();result('Erraten!',`${u(nm(a))} verteilt ${u(sips(amount(3)))}.`,{win:[a]})};
+  $('#nein').onclick=()=>{snd.bad();lose('Verboten!')};
+  each(100,()=>{const l=Math.max(0,Math.ceil((end-performance.now())/1000));if(l!==last){last=l;$('#z').textContent=l;if(l<6&&l)snd.tick()}if(!l){snd.boom();lose('Zeit um')}});
+}
+const HORSE=c=>`<svg viewBox="0 0 120 80"><g fill="${c}"><path d="M20 34c14-9 40-8 56-4 6-10 12-20 22-25l3-5 4 6c7 5 12 13 14 20l-6 5c-6-3-11-4-15-3-3 9-6 19-14 24l14 11-7 15-6-3 3-9-20-11c-10 2-20 2-28 0L26 66l3 12h-8l-5-15 11-14c-5-4-8-9-7-15z"/><path d="M22 32C12 28 5 34 1 46c6-6 12-6 19-4z"/></g></svg>`;
+const HORSES=[['Blitz','#12100c'],['Konfetti','#b3122b'],['Prosecco','#fff6dc'],['Schnecke','#155c46']];
+function pferde(){
+  const ids=S.cur.who.filter(P),bets=[];let lv=1;
+  const bet=i=>{if(i>=ids.length)return race();const show=()=>{
+    frame(`<div class="mitte"><p style="font-weight:800">Es setzt</p><h2>${nm(ids[i])}</h2><div class="stufen">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${l===lv}" class="${l===lv?'an':''}">${sips(amount(l))}</button>`).join('')}</div></div><div class="pick pferdwahl">${HORSES.map((h,k)=>`<button data-h="${k}">${HORSE(h[1])}${h[0]}</button>`).join('')}</div>`);
+    document.querySelectorAll('.stufen button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;show()});
+    const t=performance.now();document.querySelectorAll('.pferdwahl button').forEach(b=>b.onclick=()=>{if(performance.now()-t<250)return;bets.push([ids[i],+b.dataset.h,amount(lv)]);snd.tick();lv=1;bet(i+1)})};show()};
+  const race=()=>{busy=true;frame(`<div class="bahnen">${HORSES.map((h,k)=>`<div><b>${h[0]}</b><small>${bets.filter(b=>b[1]===k).map(b=>nm(b[0])).join(', ')}</small><i>${HORSE(h[1])}</i></div>`).join('')}</div>`,'rennen');
+    const els=[...document.querySelectorAll('.bahnen i')],x=[0,0,0,0],v=[1,1,1,1];let steps=0,won=-1;
+    after(900,()=>{snd.go();each(60,()=>{if(won>=0)return;if(steps++%8===0)for(let k=0;k<4;k++)v[k]=.35+Math.random()*1.25;if(steps%5===0)snd.tick();
+      x.forEach((_,k)=>{x[k]+=v[k];els[k].style.left=`calc((100% - 78px) * ${Math.min(1,x[k]/100)})`});
+      const m=Math.max(...x);if(m>=100){won=x.indexOf(m);snd.yay();after(1300,done)}})});
+    const done=()=>{const W=bets.filter(b=>b[1]===won),L=bets.filter(b=>b[1]!==won),l=b=>`${u(nm(b[0]))} ${b[2]}`;
+      result(`${HORSES[won][0]} gewinnt`,`${W.length?`Schlucke verteilen: ${W.map(l).join(', ')}.`:'Niemand lag richtig.'}${L.length?`<br>Schlucke trinken: ${L.map(l).join(', ')}.`:' Niemand trinkt.'}`,{pay:L.map(b=>[b[0],b[2]]),win:W.map(b=>b[0])})}};
+  bet(0);
+}
+const BOTTLE='<svg viewBox="0 0 60 150"><path class="k" fill="#d9a25f" d="M21 4c0-5 18-5 18 0v14H21z"/><path fill="#f6c945" d="M22 16h16v30H22z"/><path fill="#0c5a41" d="M22 46h16c0 16 14 20 14 40v60H8V86c0-20 14-24 14-40z"/><path fill="#fff6dc" d="M8 96h44v30H8z"/></svg>';
+function korken(){
+  const ids=S.cur.who.filter(P),n=Math.min(10,Math.max(6,ids.length+2)),bad=rnd(n);let t=0,off=false,last=0;busy=true;
+  frame(`${top_()}<div class="mitte ganz"><h2 id="dran" style="font-size:34px!important"></h2><div class="regal">${[...Array(n)].map((_,i)=>`<button data-i="${i}" aria-label="Flasche ${i+1}">${BOTTLE}</button>`).join('')}</div></div>`);
+  const who=()=>ids[t%ids.length],say=()=>$('#dran').textContent=`${P(who()).name}, such dir eine Flasche aus`;say();
+  document.querySelectorAll('.regal button').forEach(b=>b.onclick=()=>{const now=performance.now();if(off||now-last<350)return;last=now;b.disabled=true;
+    if(+b.dataset.i===bad){off=true;const x=who();b.className='knall';snd.cork();snd.boom();$('#dran').textContent='Peng!';after(1200,()=>result('Peng!',`${u(nm(x))} trinkt ${u(sips(amount(3)))}.`,{lose:[x],n:amount(3)}))}
+    else{b.className='leer';snd.tick();t++;say()}});
+}
+const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function schaetz(){
+  const ids=S.cur.who.filter(P),[q,sol,unit]=pull('schaetz',GUESS).split('|'),year=!unit,fmt=n=>year?String(n):num(n),rows=[];
+  const turn=i=>{if(i>=ids.length)return done();let v='';
+    frame(`<div class="mitte frage"><p style="font-weight:800">${nm(ids[i])} schätzt</p><h2>${q}</h2><p class="wert" id="v">?</p></div><div class="tasten">${[1,2,3,4,5,6,7,8,9,'Weg',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
+    const show=()=>$('#v').textContent=v?`${fmt(+v)} ${unit}`:'?';
+    document.querySelectorAll('.tasten button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(k==='OK'){if(!v)return;rows.push([ids[i],Math.abs(v-sol),fmt(+v)]);snd.tick();return turn(i+1)}
+      if(k==='Weg')v=v.slice(0,-1);else if(v.length<7)v=String(+(v+k));show()})};
+  const done=()=>ranking(rows.sort((a,b)=>a[1]-b[1]),0,0,amount(3),`${year?'':'Es sind '}${fmt(sol)} ${unit}`.trim());
+  turn(0);
+}
+function kette(){
+  const a=S.cur.who[0],seq=[rnd(4),rnd(4)],f=[330,440,554,740];let at=0,open=false;busy=true;
+  frame(`<div class="mitte frage"><p style="font-weight:800">${nm(a)}</p><h2 id="m">Zuschauen</h2><p class="wert" id="l"></p></div><div class="felder">${[0,1,2,3].map(i=>`<button data-i="${i}" aria-label="Feld ${i+1}"></button>`).join('')}</div>`,'kettef');
+  const el=[...document.querySelectorAll('.felder button')],lit=i=>{el[i].classList.add('an');tone(f[i],.3,'triangle',.35);after(280,()=>el[i].classList.remove('an'))};
+  const play=()=>{open=false;at=0;seq.push(rnd(4));$('#m').textContent='Zuschauen';$('#l').textContent=`${seq.length} Felder`;
+    seq.forEach((x,i)=>after(700+i*480,()=>lit(x)));after(700+seq.length*480,()=>{open=true;$('#m').textContent='Nachtippen'})};
+  el.forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!open)return;lit(i);
+    if(seq[at]!==i){open=false;snd.bad();$('#m').textContent='Falsch!';return after(1100,()=>result('Falsch getippt',`${u(nm(a))} hat ${seq.length-1<3?'keine Kette':`${seq.length-1} Felder`} geschafft und trinkt ${u(sips(amount(2)))}.`,{lose:[a],n:amount(2)}))}
+    if(++at===seq.length){open=false;if(seq.length>7){snd.yay();return after(500,()=>result('Superhirn!',`8 Felder geschafft! ${u(nm(a))} verteilt ${u(sips(amount(3)))}.`,{win:[a]}))}$('#m').textContent='Richtig!';after(700,play)}}));
+  play();
 }
 function stirn(){
   const a=S.cur.who[0],words=mix(S.tone==='harmlos'?TERMS.harmlos:[...TERMS[S.tone],...mix(TERMS.harmlos).slice(0,20)]);let n=0,i=0;
@@ -352,10 +442,10 @@ function stirn(){
     const off=each(1000,()=>{if(--c){$('#c').textContent=c;snd.tick()}else{off();snd.go();run()}});
     const run=()=>{const end=performance.now()+45000;let last=45,lastTap=0;
       frame(`<div class="mitte" style="gap:20px"><p id="z" style="font-weight:800;font-size:22px">45</p><h2 id="w" style="font-size:clamp(42px,14vw,68px);overflow-wrap:anywhere;hyphens:auto"></h2></div><div class="zwei" style="height:34%"><button id="nein" style="height:100%;background:rgba(18,16,12,.16);color:var(--ink)">Weiter</button><button id="ja" style="height:100%">Richtig</button></div>`,'stirnf');
-      const word=()=>$('#w').textContent=words[i++%words.length],tap=ok=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;if(ok){n++;snd.go()}else snd.tick();word()};
+      const word=()=>$('#w').textContent=words[i++%words.length],tap=ok=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;if(ok&&++n>4){const l=Math.max(0,Math.ceil((end-t)/1000));snd.yay();return result('Geschafft!',`5 Treffer, ${l} ${l===1?'Sekunde':'Sekunden'} übrig. ${u(nm(a))} verteilt ${u(sips(amount(3)))}.`,{win:[a]})}ok?snd.go():snd.tick();word()};
       $('#ja').onclick=()=>tap(1);$('#nein').onclick=()=>tap(0);word();
       each(100,()=>{const l=Math.ceil((end-performance.now())/1000);if(l!==last&&l>=0){last=l;$('#z').textContent=l;if(l<6)snd.tick()}
-        if(l<=0){const ok=n>4;ok?snd.yay():snd.boom();result(n+(n===1?' Treffer':' Treffer'),ok?`${u(nm(a))} verteilt ${u(sips(amount(3)))}.`:`${u(nm(a))} trinkt ${u(sips(amount(3)))}.`,ok?{win:[a]}:{lose:[a],n:amount(3)})}})};
+        if(l<=0){snd.boom();result('Zeit um',`${n} Treffer, 5 waren nötig. ${u(nm(a))} trinkt ${u(sips(amount(3)))}.`,{lose:[a],n:amount(3)})}})};
   },'Start');
 }
 
@@ -395,12 +485,12 @@ function refreshNames(){sheet.innerHTML?menu():draw()}
 let lastNext=0;
 const act={
   home(){S.screen='home';draw()},toTone(){S.screen='tone';draw()},resume(){S.screen='game';draw()},
-  tone(d){S.tone=d.v;S.screen='crash';draw()},crash(d){S.crash=+d.v;snd.cork();startGame()},
+  tone(d){S.tone=d.v;S.screen='crash';draw()},crash(d){S.crash=+d.v;S.screen='len';draw()},toCrash(){S.screen='crash';draw()},len(d){S.len=+d.v;snd.cork();startGame()},
   next(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next()},skip(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next(true)},back,
-  menu,settings,minis,close(){closeSheet()},toggle(d){S.set[d.k]=S.set[d.k]?0:1;save();settings()},
+  menu,settings,minis,close(){closeSheet()},toggle(d){S.set[d.k]=S.set[d.k]?0:1;draw();settings()},
   setCrash(d){S.crash=+d.v;save();menu()},setTone(d){S.tone=d.v;save();menu()},
-  finish(){sheet.innerHTML='';S.screen='end';S.live=0;S.rules=[];draw();snd.yay()},
-  rule(d){const r=S.rules[d.i];showSheet(`<h1>Aktive Regel</h1><p style="font-size:24px;font-weight:800;line-height:1.25">${fill(r.t,r.who).replace(/<\/?u>/g,'')}</p><p>Noch ${r.left} ${r.left===1?'Karte':'Karten'}. Danach sagt euch die App Bescheid.</p><div class="fuell"></div><button class="sek" data-a="ruleOff" data-i="${d.i}">Regel vorzeitig beenden</button><button class="gross" data-a="close">Weiterspielen</button>`)},
+  finish(){stop();finish()},
+  rule(d){const r=S.rules[d.i];showSheet(`<h1 class="regelblatt">Aktive Regel</h1><p style="font-size:24px;font-weight:800;line-height:1.25">${fill(r.t,r.who).replace(/<\/?u>/g,'')}</p><p>Noch ${r.left} ${r.left===1?'Karte':'Karten'}. Danach sagt euch die App Bescheid.</p><div class="fuell"></div><button class="sek" data-a="ruleOff" data-i="${d.i}">Regel vorzeitig beenden</button><button class="gross" data-a="close">Weiterspielen</button>`)},
   ruleOff(d){S.rules.splice(d.i,1);closeSheet()},
   drank(d){const c=S.cur,id=+d.id,on=c.drank.includes(id),shot=c.k==='shot',n=shot?1:amount(cardOf(c).lv);
     drink(id,on?-n:n,shot?'shots':'sips');c.drank=on?c.drank.filter(x=>x!==id):[...c.drank,id];save();
@@ -425,7 +515,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const i=$('#name'),v=i
   const min=S.P.length?Math.min(...S.P.map(p=>p.turns||0)):0;
   S.P.push({id:1+Math.max(0,...S.P.map(p=>p.id)),name:v,sips:0,shots:0,wins:0,turns:min});S.hist=[];save();refreshNames();$('#name').focus()});
 for(const t of['gesturestart','dblclick','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(busy&&S.screen==='game'&&!sheet.innerHTML)draw(),stop()}else midnight()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(busy&&S.screen==='game'&&!sheet.innerHTML)draw(),stop()}else{midnight();if(ac&&S.set.sound&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function boot(d){load(d);if(S.screen==='game'&&!S.cur)S.screen='home';draw();setInterval(midnight,100)}
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d?.P?d:null));else boot();

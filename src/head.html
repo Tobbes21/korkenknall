@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Korkenknall</title>
-<meta name="claude:search" content="Trinkspiel-App für Silvester auf dem iPhone, auf Deutsch. Namen eingeben, Ton und Intensität wählen, dann Aufgabenkarten und acht Minispiele spielen, mit Mitternachts-Countdown, Punktestand und Sounds. Flaschengrün mit Gold und knalligen Karten. Partyspiel ähnlich wie Picolo.">
+<meta name="claude:search" content="Trinkspiel-App für Silvester auf dem iPhone, auf Deutsch. Namen eingeben, Ton und Intensität wählen, dann Aufgabenkarten und 13 Minispiele spielen, mit Mitternachts-Countdown, Punktestand und Sounds. Flaschengrün mit Gold und knalligen Karten. Partyspiel ähnlich wie Picolo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Korkenknall">
@@ -120,7 +120,7 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .wahl{padding:0}.wahl header,.feld{padding-left:calc(var(--l) + 20px)}
 .spielt #app{max-width:none}
 @media (orientation:portrait){
-.spielt #bild,.spielt #nacht,.spielt #blatt:not(:empty):not(:has(form)){position:absolute;inset:auto;left:0;top:0;width:100cqh;height:100cqw;transform-origin:0 0;transform:translateX(100cqw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--o:0px;--u:0px}
+.spielt #bild,.spielt #nacht,.spielt #blatt:has(.regelblatt){position:absolute;inset:auto;left:0;top:0;width:100cqh;height:100cqw;transform-origin:0 0;transform:translateX(100cqw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--o:0px;--u:0px}
 }
 @media (orientation:landscape){.wahl{display:grid;grid-template:auto 1fr/repeat(6,1fr)}.wahl header{grid-column:1/-1}.feld{grid-column:span 2}.feld:nth-last-child(2):nth-child(2),.feld:nth-child(3):last-child{grid-column:span 3}.feld b{font-size:36px}}
 .spiel{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr) 224px;column-gap:20px;padding:calc(var(--o) + 8px) calc(var(--r) + 16px) calc(var(--u) + 14px) calc(var(--l) + 18px)}
@@ -130,7 +130,7 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .spiel .wer{grid-area:2/2/4/3;align-self:end;padding:0 0 8px}.wer div{grid-template-columns:repeat(2,minmax(0,1fr))}.wer button:nth-child(n+5),.wer button:has(~button:nth-child(5)){min-height:32px}.wer p{font-size:13px;line-height:1.25}
 .spiel .unten{grid-area:4/2/6/3;flex-wrap:wrap;align-self:end}.unten button{flex:1;min-height:46px;padding:0 8px}.unten .weiter{flex:1 0 100%;min-height:60px;order:1}
 .karte h2,.mitte h2{font-size:50px!important}.karte .text{font-size:34px}.karte .text.lang{font-size:28px}
-.spiel .mitte{grid-area:3/1/6/2;gap:12px}.spiel .mitte:only-child{grid-area:1/1/6/3}
+.spiel .mitte{grid-area:3/1/6/2;gap:12px}.spiel>.mitte:first-child{grid-row:1/6}.spiel .mitte:only-child{grid-area:1/1/6/3}
 .spiel>.gross,.spiel>.zwei{grid-area:4/2/5/3}.spiel>.leise{grid-area:5/2/6/3}.spiel>.zwei{grid-template-columns:minmax(0,1fr)}
 .spiel .pick{grid-area:3/2/6/3;align-self:end;margin:0!important}.pick button{min-height:50px;font-size:15px}
 .tickt{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:36px!important;padding:0 24px;text-align:left}.tickt .bombe{width:230px;grid-area:1/1/5/2;align-self:center}.tickt p{grid-area:2/2}.tickt h2{grid-area:3/2}
@@ -139,7 +139,18 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .haelfte{top:0;bottom:0;height:100%;width:50%;padding:0}.haelfte.oben{left:0;right:auto;transform:none}.haelfte.unterh{left:50%;right:auto}
 .haelfte span{display:block;transform:rotate(-90deg)}.haelfte.oben span{transform:rotate(90deg)}
 .stirnf .mitte{grid-area:1/1/4/3!important}.stirnf .mitte h2{font-size:76px!important}.stirnf>.zwei{grid-area:4/1/6/3;grid-template-columns:1fr 1fr;height:96px!important}
-#nacht .zahl{font-size:190px}#nacht button{margin-top:16px}
+#nacht .zahl{font-size:190px}
+.raus{grid-area:5/2/6/3;min-height:58px;border-radius:16px;background:#fff6dc;color:var(--ink);font:400 20px/1.1 var(--dis);margin-top:10px}.raus small{display:block;font:700 13px/1.2 Figtree,sans-serif}.raus:disabled{opacity:.45}
+.pastell .los .haelfte{background:#f7e3a3}.pastell .los .oben{background:#fff}
+.tabu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tabu span{background:var(--ink);color:var(--hell);border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px}
+.tabuf .zwei button{font-size:20px;min-height:84px}
+.stufen{display:flex;gap:8px}.stufen button{min-height:48px;padding:0 14px;border-radius:14px;background:rgba(18,16,12,.13);font-weight:800}.stufen .an{background:var(--ink);color:var(--gold)}
+.spiel:has(>.pferdwahl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spiel .pferdwahl{align-self:center}.pferdwahl button{min-height:120px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pferdwahl svg{height:58px}
+.bahnen{grid-area:1/1/6/3;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}.bahnen div{position:relative;border-radius:12px;background:rgba(18,16,12,.12);border-right:12px double var(--ink);overflow:hidden;padding:6px 12px}.bahnen b{font:400 19px/1 var(--dis)}.bahnen small{font-size:13px;font-weight:700;margin-left:10px}.bahnen i{position:absolute;left:0;bottom:4px;width:78px;height:50px}.bahnen svg{height:50px}
+.spiel .mitte.ganz{grid-area:3/1/6/3}.regal{display:flex;gap:6px;width:100%;justify-content:center;flex:0 1 200px;min-height:0}.regal button{flex:1;max-width:84px;height:100%}.regal svg{width:100%;height:100%}.regal .leer{opacity:.3}.regal .leer .k,.regal .knall .k{display:none}.regal .knall{transform:scale(1.18);filter:drop-shadow(0 0 0 #fff);background:#fff;border-radius:16px}
+.frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}
+.tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
+.kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 </style>
