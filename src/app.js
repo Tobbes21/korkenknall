@@ -4,12 +4,12 @@ const $=s=>document.querySelector(s), app=$('#bild'), sheet=$('#blatt'), night=$
 const KEY='korkenknall1';
 const TONES={harmlos:['Harmlos','Lustig, für jede Runde','#1fe0c4'],frech:['Frech','Peinliche Fragen und Sticheleien','#ff8a1f'],ab18:['Ab 18','Flirten und Anzügliches, nur für Erwachsene','#ff5c93']};
 const SIPS={0:[0,1,2,3],1:[0,2,3,5]};           // Normal / Crashout
-const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',end:'#fff6dc'};
-const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',end:'#fff6dc'}[k];
+const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',mission:'#c5d6ff',bus:'#ffe39a',end:'#fff6dc'};
+const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',mission:'#7fa6ff',bus:'#ffc91f',end:'#fff6dc'}[k];
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -65,7 +65,7 @@ function drawCard(){
 const cardOf=x=>x.k==='shot'?SHOT[x.i]:DECK[x.tone][x.i];
 
 /* ---------- Ablauf ---------- */
-function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:[],rules:[],hist:[],n:0,since:{mini:0,ex:0},bag:[],lastRule:false,water:0,shotAt:shotPlan()});
+function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:S.set.mission?[{k:'mission',i:0}]:[],M:null,bilanz:0,bus:0,rules:[],hist:[],n:0,since:{mini:0,ex:0},bag:[],lastRule:false,water:0,shotAt:shotPlan()});
   S.P.forEach(p=>Object.assign(p,{sips:0,shots:0,wins:0,turns:0}));next(true)}
 /* Shots: im Schnitt einer pro 40 (Normal) oder 25 (Crashout) Karten, zufällig verteilt */
 function shotPlan(){const n=Math.floor(S.len/EVERY.shot[S.crash]+Math.random());return mix([...Array(S.len-4).keys()].map(i=>i+3)).slice(0,n)}
@@ -82,7 +82,10 @@ function next(skip){
     S.since.mini++;S.since.ex=(S.since.ex||0)+1;S.n++;
   }
   if(S.queue.length)S.cur=S.queue.shift();
-  else if(S.n>=S.len)return finish();
+  else if(S.n>=S.len){                              // Schluss: Missionen auflösen, Busfahrer, Endstand
+    if(S.M&&!S.bilanz){S.bilanz=1;S.cur={k:'bilanz'}}
+    else if(S.set.bus&&!S.bus){S.bus=1;S.cur=newMini('bus')}
+    else return finish()}
   else if(!S.water&&S.n>=S.len/2){S.water=1;S.cur={k:'water'}}
   else if(S.set.exposed&&S.P.length>2&&S.since.ex>=EVERY.exposed){S.since.ex=0;S.cur=newMini('exposed')}
   else if(S.since.mini>=EVERY.mini){S.since.mini=0;S.cur=newMini()}
@@ -177,7 +180,7 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 /* ---------- Bildschirme ---------- */
 function draw(anim){
   save();
-  document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:S.cur?.g==='exposed'&&S.screen==='game'?'exposed':S.tone));
+  document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:['exposed','bus'].includes(S.cur?.g)&&S.screen==='game'?S.cur.g:['mission','bilanz'].includes(S.cur?.k)&&S.screen==='game'?'mission':S.tone));
   document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
   document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
@@ -206,12 +209,12 @@ function lenView(){
   ${Object.entries(LEN).map(([n,t],i)=>`<button class="feld" style="background:${color(['end','shot',S.tone][i])}" data-a="len" data-v="${n}"><b>${t}</b>${n} Karten</button>`).join('')}</section>`;
 }
 const chips=(on,label)=>S.set.score?`<div class="wer"><p>${label}</p><div>${S.P.map(p=>`<button data-a="drank" data-id="${p.id}" aria-pressed="${on.includes(p.id)}" class="${on.includes(p.id)?'an':''}">${esc(p.name)}</button>`).join('')}</div></div>`:'';
-const top_=()=>`<div class="kopf"><span>${TONES[S.tone][0]}, ${S.crash?'Crashout':'Normal'}${S.live&&!S.cur?.solo?`, Karte ${Math.min(S.n+1,S.len)} von ${S.len}`:''}</span><button data-a="menu">Menü</button></div><div id="uhr"></div>
+const top_=()=>`<div class="kopf"><span>${TONES[S.tone][0]}, ${S.crash?'Crashout':'Normal'}${S.live&&!S.cur?.solo?`, Karte ${Math.min(S.n+1,S.len)} von ${S.len}`:''}</span><span>${S.M&&S.live&&!S.cur?.solo&&!['mission','bilanz'].includes(S.cur?.k)&&!S.bilanz?'<button data-a="missionen">Missionen</button>':''}<button data-a="menu">Menü</button></span></div><div id="uhr"></div>
   <div class="regeln">${S.rules.map((r,i)=>`<button data-a="rule" data-i="${i}"><span>${fill(r.t,r.who).replace(/<\/?u>/g,'')}</span><em>noch ${r.left}</em></button>`).join('')}</div>`;
 const foot=(l='Weiter',skip=true)=>`<div class="unten"><button data-a="back" ${S.hist.length?'':'disabled'}>Zurück</button>${skip?'<button data-a="skip">Überspringen</button>':''}<button class="weiter" data-a="next">${l}</button></div>`;
 function game(anim){
   const c=S.cur;let b;
-  if(c.k==='mini')return miniIntro();
+  if(c.k==='mini')return miniIntro();if(c.k==='mission')return deal();if(c.k==='bilanz')return bilanz();
   if(c.k==='water')b=`<div class="karte" data-a="next">${ART.water}<h2>Wasserrunde</h2><p class="text">Halbzeit! Alle trinken ein Glas Wasser, dann geht es weiter.</p></div>${foot('Ausgetrunken',false)}`;
   else if(c.k==='end')b=`<div class="karte" data-a="next">${ART.Regel}<h2>Regel vorbei</h2><p class="text">${fill(c.text,c.who)}</p></div>${foot('Weiter',false)}`;
   else{
@@ -246,7 +249,7 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlücke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('mission','Geheime Missionen','Jede Person bekommt am Anfang einen Auftrag')}${sw('bus','Busfahrer am Ende','Für die Person mit den wenigsten Schlücken')}${sw('exposed','Exposed','Geheime Abstimmung nach je zwei Karten, ab 3 Leuten')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
@@ -258,6 +261,7 @@ function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt
 /* ---------- Minispiele ---------- */
 const MINI={
   exposed:{name:'Exposed',n:8,min:3,fix:1},
+  bus:{name:'Busfahrer',n:1,fix:1,how:w=>`${w[0]} ${S.cur.solo?'fährt Bus':'hat am wenigsten getrunken und muss Bus fahren'}. Vier verdeckte Karten, vier Fragen. Bei jedem Fehler trinkst du <u>${sips(amount(1))}</u> und fängst mit neuen Karten von vorn an. Nach ${TRIPS} Fahrten ist Endstation.`,run:busfahrer},
   bombe:{name:'Zeitbombe',n:1,how:w=>`${w[0]} fängt an. Nennt etwas Passendes zur Kategorie und gebt das Handy schnell weiter. Bei wem es knallt, trinkt <u>${sips(amount(3))}</u>.`,run:bombe},
   duell:{name:'Reaktionsduell',n:2,how:w=>`${w[0]} gegen ${w[1]}. Legt das Handy zwischen euch, jede Person sitzt an einer kurzen Seite. Sobald eure Hälfte aufleuchtet, tippt ihr drauf. Zu früh zählt als verloren. Wer verliert, trinkt <u>${sips(amount(2))}</u>.`,run:duell},
   rad:{name:'Glücksrad',n:1,how:w=>`${w[0]} dreht. Mal entscheidet das Rad, wen es trifft, mal, was passiert.`,run:rad},
@@ -274,7 +278,7 @@ const MINI={
 };
 function newMini(g){
   if(!g){const can=k=>!MINI[k].fix&&S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(k=>MINI[k]&&can(k));if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
-  return {k:'mini',g,who:MINI[g].n===8?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
+  return {k:'mini',g,who:g==='bus'&&S.n>=S.len&&S.live?[lowest()]:MINI[g].n===8?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
 }
 function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`;fit()}
 /* Kartentext so groß wie möglich, aber immer vollständig sichtbar */
@@ -293,7 +297,7 @@ function miniIntro(){
 function result(head,text,{lose=[],n=0,win=[],pay=[]}={}){
   stop();const c=S.cur;
   if(!c.done){c.done=1;c.res=[head,text];lose.forEach(id=>drink(id,n));pay.forEach(([id,x])=>drink(id,x));win.forEach(id=>drink(id,1,'wins'));save()}
-  frame(`${top_()}<div class="karte">${ART.stern}<h2>${head}</h2><p class="text">${text}</p></div><div class="unten"><button data-a="again">Nochmal</button><button class="weiter" data-a="${c.solo?'soloEnd':'next'}">Weiter</button></div>`,'neu');clock();
+  frame(`${top_()}<div class="karte">${ART.stern}<h2>${head}</h2><p class="text">${text}</p></div><div class="unten">${c.g==='bus'&&!c.solo?'':'<button data-a="again">Nochmal</button>'}<button class="weiter" data-a="${c.solo?'soloEnd':'next'}">Weiter</button></div>`,'neu');clock();
 }
 const u=t=>`<u>${t}</u>`;
 const area=(h,bg)=>{app.innerHTML=`<section class="seite spiel"><button class="flaeche" style="background:${bg||'var(--ton)'}">${h}</button></section>`;return $('.flaeche')};
@@ -439,6 +443,51 @@ function exposed(){
   if(!c.open)$('#wer').onclick=()=>{c.open=1;top.forEach(id=>drink(id,n));snd.bad();exposed()};
 }
 const EYE='<svg viewBox="0 0 200 130" aria-hidden="true"><path fill="#12100c" d="M4 72C34 26 66 10 100 10s66 16 96 62c-30 40-62 54-96 54S34 112 4 72z"/><path fill="#fff" d="M22 72c24-34 50-46 78-46s54 12 78 46c-24 28-50 40-78 40S46 100 22 72z"/><circle cx="100" cy="69" r="35" fill="#e4577f"/><circle cx="100" cy="69" r="18" fill="#12100c"/><circle cx="112" cy="57" r="8" fill="#fff"/></svg>';
+/* Geheime Missionen: S.M[id]={t,who:[id,Ziel],st} mit st 0 offen, 1 geschafft, 2 erwischt */
+const STAND=['offen','geschafft','erwischt'];
+const other=id=>mix(S.P.filter(p=>p.id!==id))[0].id;
+function missionFor(id){S.M??={};return S.M[id]??={t:pull('mis-'+S.tone,MISSION[S.tone]),who:[id,other(id)],st:0}}
+const mText=m=>fill(m.t,m.who);
+const big=(id,l)=>`<button class="gross" id="${id}" style="background:var(--ink);color:var(--gold)">${l}</button>`;
+function deal(){
+  const c=S.cur;if(c.i>=S.P.length)return next();const id=S.P[c.i].id,m=missionFor(id);save();
+  frame(`<div class="mitte"><p style="font-weight:800">Geheime Mission für</p><h2 style="font-size:56px!important">${nm(id)}</h2><p style="font-weight:700">${c.i?'Schau dir deinen Auftrag allein an.':'Jede Person bekommt einen Auftrag, den niemand sonst sehen darf. Nimm das Handy und schau allein hin.'}</p></div>${big('ok','Auftrag zeigen')}<button class="leise" data-a="ohneMission">${c.i?'':'Ohne Missionen'}</button>`);
+  const t=performance.now();$('#ok').onclick=()=>{if(performance.now()-t<350)return;
+    frame(`<div class="mitte auftrag"><p style="font-weight:800">Dein Auftrag</p><h2>${mText(m)}</h2><p style="font-weight:700">Geschafft: Du verteilst ${sips(amount(3))}. Erwischt: Du trinkst ${sips(amount(3))}. Melden könnt ihr es jederzeit oben unter „Missionen“.</p></div>${big('ok','Verdecken')}`);
+    $('#ok').onclick=()=>{c.i++;deal()}};
+}
+const mSheet=h=>showSheet(`<h1 class="regelblatt">Geheime Missionen</h1>${h}`);
+function missionen(){mSheet(`<p>Tippe auf deinen Namen, um deinen Auftrag anzusehen oder zu melden. Wer jemanden zu Unrecht verdächtigt, trinkt ${sips(amount(1))}.</p><div class="kachel mk">${S.P.filter(p=>S.M[p.id]).map(p=>`<button data-a="mission" data-id="${p.id}" ${S.M[p.id].st?'disabled':''}>${esc(p.name)}<br><small>${STAND[S.M[p.id].st]}</small></button>`).join('')}</div><div class="fuell"></div><button class="gross" data-a="close">Weiterspielen</button>`)}
+function mission1(id,open){const m=S.M[id];mSheet(`<h2>${nm(id)}</h2>${open?`<p class="mt">${mText(m)}</p>`:`<button class="sek" data-a="mission" data-id="${id}" data-o="1">Auftrag ansehen (nur ${nm(id)})</button>`}
+  <div class="kachel"><button data-a="mStand" data-id="${id}" data-v="1">Geschafft<br><small>${sips(amount(3))} verteilen</small></button><button data-a="mStand" data-id="${id}" data-v="2">Erwischt<br><small>${sips(amount(3))} trinken</small></button></div><div class="fuell"></div><button class="gross" data-a="missionen">Zurück</button>`)}
+function setStand(id,v){const m=S.M[id];if(!m||m.st)return;m.st=v;v===1?drink(id,1,'wins'):drink(id,amount(3));S.hist=[];save();}
+function bilanz(){
+  const c=S.cur;frame(`${top_()}<div class="bil"><h2>Missionen aufgelöst</h2><p>Offene Aufträge kosten ${sips(amount(2))}. Doch geschafft? Dann antippen.</p><ul>${S.P.filter(p=>S.M[p.id]).map(p=>{const m=S.M[p.id];return`<li><button data-id="${p.id}" class="s${m.st}" ${m.st?'disabled':''}><b>${esc(p.name)} <em>${m.st?STAND[m.st]:`trinkt ${amount(2)}`}</em></b><span>${mText(m).replace(/<\/?u>/g,'')}</span></button></li>`}).join('')}</ul></div><div class="unten"><button class="weiter" id="ok">Weiter</button></div>`,'bilf');clock();
+  document.querySelectorAll('.bil button').forEach(b=>b.onclick=()=>{setStand(+b.dataset.id,1);snd.yay();bilanz()});
+  $('#ok').onclick=()=>{if(c.zahl)return;c.zahl=1;S.P.forEach(p=>{const m=S.M[p.id];if(m&&!m.st)drink(p.id,amount(2))});next()};
+}
+/* Busfahrer: vier verdeckte Karten. Karte = Farbe*13+Wert, Farben: Herz, Karo, Kreuz, Pik */
+const TRIPS=6;
+const lowest=()=>mix(S.P).sort((a,b)=>(a.sips||0)-(b.sips||0)||(a.shots||0)-(b.shots||0))[0].id;
+const SUITS=[SUIT[0],SUIT[1],'<svg viewBox="0 0 100 100"><circle cx="50" cy="26" r="21"/><circle cx="26" cy="56" r="21"/><circle cx="74" cy="56" r="21"/><path d="M42 40h16v24c0 14 4 22 12 30H30c8-8 12-16 12-30z"/></svg>',SUIT[2]];
+const FACES=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
+const STEPS=[['Rot oder schwarz?',['Rot','Schwarz'],k=>+(k[0]>25)],
+  ['Höher oder niedriger als die erste Karte?',['Höher','Niedriger'],k=>{const d=k[1]%13-k[0]%13;return d>0?0:d<0?1:-1}],
+  ['Dazwischen oder außerhalb?',['Dazwischen','Außerhalb'],k=>{const [a,b]=[k[0]%13,k[1]%13].sort((x,y)=>x-y),v=k[2]%13;return v===a||v===b?-1:v>a&&v<b?0:1}],
+  ['Welches Symbol?',['Herz','Karo','Kreuz','Pik'],k=>Math.floor(k[3]/13)]];
+function busfahrer(){
+  const c=S.cur,a=c.who[0],n=amount(1),fresh=()=>({k:mix([...Array(52).keys()]).slice(0,4),i:0,no:0});
+  c.b??={...fresh(),t:1,sum:0};const b=c.b;save();
+  const card=(x,i)=>{const up=i<b.i||b.no&&i===b.i,s=Math.floor(x/13);return up?`<div class="spielkarte ${s<2?'rot':''} ${i===(b.no?b.i:b.i-1)?'neuk':''} ${b.no&&i===b.i?'falsch':''}">${FACES[x%13]}${SUITS[s]}</div>`:`<div class="spielkarte zu ${i===b.i?'dran':''}">${ART.stern}</div>`};
+  const [q,o,f]=STEPS[Math.min(b.i,3)],same=b.no===2;
+  frame(`${top_()}<div class="busk"><p><b>${nm(a)}</b>, Fahrt ${b.t} von ${TRIPS}</p><h2>${b.no?(same?'Gleich zählt als falsch. ':'Falsch! ')+`Trink ${sips(n)}`:q}</h2><div class="kreihe">${b.k.map(card).join('')}</div></div>
+   <div class="bopt">${b.no?`<button id="neu">${b.t>=TRIPS?'Endstation':'Neue Fahrt'}</button>`:o.map((l,i)=>`<button data-i="${i}" class="${/Rot|Herz|Karo/.test(l)?'r':''}">${b.i===3?SUITS[i]:''}${l}</button>`).join('')}</div>`,'busf');clock();
+  const t=performance.now();
+  document.querySelectorAll('.bopt [data-i]').forEach(x=>x.onclick=()=>{if(performance.now()-t<250)return;const ok=f(b.k);
+    if(ok===+x.dataset.i){b.i++;if(b.i===4){busfahrer();document.querySelector('.bopt').innerHTML='';snd.yay();busy=true;return after(1500,()=>result('Ausgestiegen!',`${u(nm(a))} hat es in Fahrt ${b.t} geschafft und verteilt ${u(sips(amount(3)))}.`,{win:[a]}))}snd.go()}
+    else{b.no=ok<0?2:1;b.sum+=n;drink(a,n);snd.bad()}busfahrer()});
+  if(b.no)$('#neu').onclick=()=>{if(performance.now()-t<250)return;if(b.t>=TRIPS)return result('Endstation',`${u(nm(a))} hat nach ${TRIPS} Fahrten ${u(sips(b.sum))} getrunken und darf endlich aussteigen.`);Object.assign(b,fresh(),{t:b.t+1});busfahrer()};
+}
 const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function schaetz(){
   const ids=S.cur.who.filter(P),[q,sol,unit]=pull('schaetz',GUESS).split('|'),year=!unit,fmt=n=>year?String(n):num(n),rows=[];
@@ -515,6 +564,7 @@ const act={
   tone(d){S.tone=d.v;S.screen='crash';draw()},crash(d){S.crash=+d.v;S.screen='len';draw()},toCrash(){S.screen='crash';draw()},len(d){S.len=+d.v;snd.cork();startGame()},
   next(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next()},skip(){const t=performance.now();if(t-lastNext<400)return;lastNext=t;next(true)},back,
   menu,settings,minis,close(){closeSheet()},toggle(d){S.set[d.k]=S.set[d.k]?0:1;draw();settings()},
+  missionen,mission(d){mission1(+d.id,d.o)},mStand(d){const id=+d.id,v=+d.v;setStand(id,v);v===1?snd.yay():snd.bad();mSheet(`<h2>${nm(id)}: ${STAND[v]}!</h2><p class="mt">${mText(S.M[id])}</p><p>${nm(id)} ${v===1?'verteilt':'trinkt'} ${sips(amount(3))}.</p><div class="fuell"></div><button class="gross" data-a="close">Weiterspielen</button>`)},ohneMission(){S.M=null;next(true)},
   setCrash(d){S.crash=+d.v;save();menu()},setTone(d){S.tone=d.v;save();menu()},
   finish(){stop();finish()},
   rule(d){const r=S.rules[d.i];showSheet(`<h1 class="regelblatt">Aktive Regel</h1><p style="font-size:24px;font-weight:800;line-height:1.25">${fill(r.t,r.who).replace(/<\/?u>/g,'')}</p><p>Noch ${r.left} ${r.left===1?'Karte':'Karten'}. Danach sagt euch die App Bescheid.</p><div class="fuell"></div><button class="sek" data-a="ruleOff" data-i="${d.i}">Regel vorzeitig beenden</button><button class="gross" data-a="close">Weiterspielen</button>`)},
@@ -527,7 +577,7 @@ const act={
   one(d){const keep=S.live?S.keep??JSON.stringify(S.cur):null;S.keep=keep;S.cur={...newMini(d.v),solo:1};S.P.forEach(p=>{p.sips??=0;p.shots??=0;p.wins??=0});S.hist=S.live?S.hist:[];sheet.innerHTML='';S.screen='game';draw()},
   soloEnd(){soloEnd()},
   del(d){const id=+d.id;if(S.live&&S.P.length<3){$('#nerr').textContent='Mindestens zwei Leute müssen mitspielen.';return}
-    S.P=S.P.filter(p=>p.id!==id);S.rules=S.rules.filter(r=>!r.who.includes(id));S.queue=S.queue.filter(q=>!q.who?.includes(id));S.hist=[];
+    S.P=S.P.filter(p=>p.id!==id);S.rules=S.rules.filter(r=>!r.who.includes(id));if(S.M){delete S.M[id];for(const m of Object.values(S.M))if(m.who[1]===id)m.who[1]=other(m.who[0])}S.queue=S.queue.filter(q=>!q.who?.includes(id));S.hist=[];
     if(S.live&&S.cur?.k==='card'&&S.cur.who.includes(id))S.cur=drawCard();
     if(S.live&&S.cur?.k==='shot'&&S.cur.who.includes(id))S.cur=drawCard();
     save();refreshNames()},

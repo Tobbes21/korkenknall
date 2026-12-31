@@ -323,3 +323,70 @@ const EXPOSED = {
 harmlos:`Wer schaut heimlich Kinderserien?|Wer singt unter der Dusche am lautesten?|Wer verläuft sich trotz Navi?|Wer würde im Escape Room als Erstes aufgeben?|Wer hat das größte Chaos in der Wohnung?|Wer isst anderen heimlich das Essen weg?|Wer schläft bei jedem Film ein?|Wer redet mit Pflanzen oder Haushaltsgeräten?|Wer hat die meisten ungelesenen Nachrichten?|Wer würde als Erstes einen Horrorfilm ausschalten?|Wer kauft Dinge, die niemand braucht?|Wer sagt „bin gleich da“ und liegt noch im Bett?|Wer würde bei einer Quizshow am meisten gewinnen?|Wer wäre der schlechteste Geheimagent oder die schlechteste Geheimagentin?|Wer weint bei Tierfilmen?|Wer hat den schlimmsten Orientierungssinn?|Wer könnte keine Woche ohne Kaffee überleben?|Wer googelt jede Kleinigkeit?|Wer lacht über die eigenen Witze am meisten?|Wer würde auf einer einsamen Insel zuerst durchdrehen?|Wer vergisst jeden Geburtstag?|Wer bricht seinen Vorsatz schon am 2. Januar?|Wer tanzt heute am peinlichsten?|Wer verliert ständig Schlüssel oder Handy?|Wer würde sein letztes Stück Pizza nie teilen?|Wer wird mal richtig reich?|Wer wird mal so wie die eigenen Eltern?|Wer kocht so schlecht, dass man lieber bestellt?|Wer macht die meisten Selfies?|Wer braucht morgens am längsten?|Wer würde eine Zombie-Apokalypse überleben?|Wer hat den seltsamsten Musikgeschmack?|Wer erzählt Geschichten immer doppelt?|Wer würde beim Lügen sofort auffliegen?|Wer hat heute am meisten gegessen?|Wer ist beim Spielen am ehrgeizigsten?|Wer schreibt Nachrichten und schickt sie nie ab?|Wer hätte gern ein eigenes Reality-Format?|Wer hat heute das beste Outfit?|Wer wird im neuen Jahr alle überraschen?`.split('|'),
 frech:`Wer stalkt die Ex-Person noch auf Social Media?|Wer lästert am meisten?|Wer hat in dieser Runde schon mal gelogen?|Wer hat das größte Ego?|Wer ist betrunken am peinlichsten?|Wer würde für Geld die Freunde verkaufen?|Wer ist am schlechtesten im Bezahlen von Schulden?|Wer hat den schlechtesten Geschmack bei Partnern?|Wer tut beschäftigt und macht nichts?|Wer würde einen Seitensprung nicht zugeben?|Wer hat die dunkelste Vergangenheit?|Wer meldet sich krank und ist gesund?|Wer ist die größte Dramaqueen?|Wer ghostet am häufigsten?|Wer würde im Gefängnis landen?|Wer hält sich für schlauer, als er oder sie ist?|Wer hat das peinlichste Handy-Album?|Wer schreibt heute Nacht noch der Ex-Person?|Wer ist am leichtesten zu beeinflussen?|Wer kann kein Geheimnis behalten?|Wer gibt am meisten an?|Wer ist am schnellsten beleidigt?|Wer würde in einer Castingshow sofort rausfliegen?|Wer hat dieses Jahr am meisten Geld verprasst?|Wer drückt sich immer vorm Aufräumen?|Wer würde beim Tippen über andere die falsche Person anschreiben?|Wer ist nüchtern langweiliger als betrunken?|Wer sagt nie, was er oder sie wirklich denkt?|Wer hat heute am längsten vor dem Spiegel gestanden?|Wer würde am ehesten einer Sekte beitreten?|Wer übertreibt bei jeder Geschichte?|Wer ist heimlich neidisch auf jemanden hier?|Wer hätte ohne Filter keine Follower?|Wer hat sich dieses Jahr am meisten blamiert?|Wer wird heute als Erstes schlappmachen?|Wer ist der schlechteste Verlierer oder die schlechteste Verliererin?|Wer redet am meisten Unsinn?|Wer hat schon mal ein Geschenk aus dieser Runde weiterverschenkt?|Wer würde für Klicks alles tun?|Wer hat die schlimmste Phase hinter sich?`.split('|'),
 ab18:`Wer hat die schmutzigste Fantasie?|Wer hatte dieses Jahr die meisten Dates?|Wer hat schon mal einen One-Night-Stand bereut?|Wer küsst am besten?|Wer hat die peinlichste Bettgeschichte?|Wer würde sofort in einen Swingerclub gehen?|Wer hat schon mal beim Sex an jemand anderen gedacht?|Wer verschickt die heißesten Nachrichten?|Wer hatte schon mal Sex an einem öffentlichen Ort?|Wer flirtet mit allem, was sich bewegt?|Wer landet heute Nacht nicht allein im Bett?|Wer war schon mal in jemanden aus dieser Runde verknallt?|Wer ist im Bett am lautesten?|Wer hat das spannendste Nachtschränkchen?|Wer würde etwas mit der Chefin oder dem Chef anfangen?|Wer spielt nur unschuldig?|Wer hat den schlimmsten Dating-Verlauf?|Wer würde am ehesten strippen?|Wer hat schon mal einen Orgasmus vorgetäuscht?|Wer wurde schon mal beim Sex erwischt?|Wer hatte die längste Durststrecke?|Wer würde einen Dreier vorschlagen?|Wer hat schon mal beim Sex den falschen Namen gesagt?|Wer verliebt sich am schnellsten?|Wer hatte schon mal was mit der Ex-Person eines Freundes oder einer Freundin?|Wer ist im Bett eher faul?|Wer trägt heute die heißeste Unterwäsche?|Wer hat schon mal Nacktfotos verschickt?|Wer würde fürs richtige Geld OnlyFans machen?|Wer hat den höchsten Bodycount?|Wer macht beim ersten Date schon alles klar?|Wer hat die ungewöhnlichste Vorliebe?|Wer würde heute jemanden aus der Runde küssen?|Wer braucht dringend mal wieder Sex?|Wer schleicht sich morgens heimlich raus?|Wer hat schon mal Freundschaft plus ausprobiert?|Wer hat schon mal zwei Leute gleichzeitig gedatet?|Wer sagt „nur kuscheln“ und meint etwas anderes?`.split('|')};
+/* Geheime Missionen. {B} = zufällige andere Person */
+const MISSION = {
+harmlos:`Bring {B} dazu, dir das eigene Handy in die Hand zu geben.
+Bring {B} dazu, dir etwas zu trinken zu holen.
+Bring {B} dazu, einen Refrain laut mitzusingen.
+Bring {B} dazu, aufzustehen und den Platz zu wechseln.
+Lass {B} dreimal das Wort „genau“ sagen.
+Bring {B} dazu, dir ein High Five zu geben, und zwar dreimal im Spiel.
+Mach fünf Karten lang jede Handbewegung von {B} nach, ohne dass es auffällt.
+Bring {B} dazu, ein Tiergeräusch zu machen.
+Erzähl eine komplett erfundene Geschichte, die {B} dir glaubt.
+Bring {B} dazu, dir ein Kompliment zu machen.
+Bring die ganze Runde dazu, außer der Reihe anzustoßen.
+Bring {B} dazu, etwas mit dir zu tauschen, egal was.
+Benutze dreimal das Wort „Kartoffelsalat“, ohne dass jemand nachfragt.
+Bring {B} dazu, ein Foto von dir zu machen.
+Bring {B} dazu, auf die Uhr zu schauen und dir die Uhrzeit zu sagen.
+Versteck einen Gegenstand von {B}, bis {B} danach sucht. Dann gib ihn zurück.
+Bring zwei Personen dazu, über Käse zu diskutieren.
+Bring {B} dazu, dir etwas zu essen zu geben.
+Gähne so oft, bis {B} mitgähnt.
+Bring {B} dazu, die eigenen Vorsätze zu erzählen.
+Nenn {B} dreimal bei einem falschen Namen, ohne dass {B} dich verbessert.
+Bring {B} dazu, einen Witz zu erzählen.
+Bring jemanden dazu, mit dir zu tanzen, mindestens zehn Sekunden.
+Bring {B} dazu, „Frohe Ostern“ zu sagen.`,
+frech:`Bring {B} dazu, über jemanden in der Runde zu lästern.
+Bring {B} dazu, dir den eigenen Handyhintergrund zu zeigen.
+Überzeuge {B} von einer Lüge über dich. Löse sie erst am Ende auf.
+Bring {B} dazu, ein Geheimnis zu verraten.
+Bring {B} dazu, sich bei dir zu entschuldigen.
+Widersprich {B} fünfmal, ohne dass {B} genervt nachfragt.
+Bring {B} dazu, von der Ex-Person zu erzählen.
+Bring {B} dazu, zu fluchen.
+Bring zwei Personen dazu, sich über etwas völlig Unwichtiges zu streiten.
+Bring {B} dazu, dir ein peinliches Foto zu zeigen.
+Bring {B} dazu, freiwillig einen Schluck für dich zu trinken.
+Bring {B} dazu, mit etwas anzugeben, und bestätige es überschwänglich.
+Behaupte, du hättest früher bei einer Castingshow mitgemacht. {B} muss es glauben.
+Bring {B} dazu, vor allen zu tanzen.
+Starr {B} so lange an, bis {B} fragt, was los ist. Zweimal im Spiel.
+Bring {B} dazu, dir Geld zu leihen, egal wie wenig. Gib es am Ende zurück.
+Bring {B} dazu, jemanden aus der Runde nachzumachen.
+Bring {B} dazu, den eigenen Kontostand zu verraten oder zu schätzen.
+Bring die Runde dazu, über deinen schlechtesten Witz zu lachen.
+Bring {B} dazu, „Du hast recht“ zu dir zu sagen, und zwar zweimal.`,
+ab18:`Bring {B} dazu, rot zu werden.
+Bring {B} dazu, vom besten Kuss zu erzählen.
+Flirte mit {B}, bis es jemand anderem auffällt.
+Bring {B} dazu, dir eine Anmache vorzuführen.
+Bring {B} dazu, einen Ex-Flirt beim Namen zu nennen.
+Mach {B} drei zweideutige Komplimente, ohne dass jemand etwas sagt.
+Bring {B} dazu, das Wort „nackt“ zu sagen.
+Bring {B} dazu, dir zu verraten, was sie oder ihn anmacht.
+Bring {B} dazu, von einem missglückten Date zu erzählen.
+Bring zwei Personen dazu, miteinander zu flirten.
+Bring {B} dazu, freiwillig ein Kleidungsstück auszuziehen. Eine Socke zählt.
+Zwinkere {B} fünfmal zu, ohne dass {B} dich darauf anspricht.
+Bring {B} dazu, dir den letzten Flirt-Chat zu beschreiben.
+Bring {B} dazu, jemanden aus der Runde als attraktiv zu bezeichnen.
+Bring {B} dazu, von einem One-Night-Stand zu erzählen, eigene oder fremde Geschichte.
+Bring {B} dazu, dich „Schatz“ oder „Baby“ zu nennen.
+Bring {B} dazu, eine Zeile aus einem Liebeslied zu singen.
+Bring die Runde dazu, über Unterwäsche zu reden.
+Bring {B} dazu, dir etwas ins Ohr zu flüstern.
+Bring {B} dazu, mit dir eng zu tanzen, wenn {B} mag.`};
+for(const k in MISSION)MISSION[k]=MISSION[k].split('\n');
