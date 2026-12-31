@@ -148,7 +148,7 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .spiel:has(>.pferdwahl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spiel .pferdwahl{align-self:center}.pferdwahl button{min-height:120px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pferdwahl svg{height:58px}
 .bahnen{grid-area:1/1/6/3;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}.bahnen div{position:relative;border-radius:12px;background:rgba(18,16,12,.12);border-right:12px double var(--ink);overflow:hidden;padding:6px 12px}.bahnen b{font:400 19px/1 var(--dis)}.bahnen small{font-size:13px;font-weight:700;margin-left:10px}.bahnen i{position:absolute;left:0;bottom:4px;width:78px;height:50px}.bahnen svg{height:50px}
 .spiel .mitte.ganz{grid-area:3/1/6/3}.regal{display:flex;gap:6px;width:100%;justify-content:center;flex:0 1 200px;min-height:0}.regal button{flex:1;max-width:84px;height:100%}.regal svg{width:100%;height:100%}.regal .leer{opacity:.3}.regal .leer .k,.regal .knall .k{display:none}.regal .knall{transform:scale(1.18);filter:drop-shadow(0 0 0 #fff);background:#fff;border-radius:16px}
-.frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}
+.frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}.wert.leer{opacity:.45}
 .tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
 .kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -896,8 +896,8 @@ const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function schaetz(){
   const ids=S.cur.who.filter(P),[q,sol,unit]=pull('schaetz',GUESS).split('|'),year=!unit,fmt=n=>year?String(n):num(n),rows=[];
   const turn=i=>{if(i>=ids.length)return done();let v='';
-    frame(`<div class="mitte frage"><p style="font-weight:800">${nm(ids[i])} schätzt</p><h2>${q}</h2><p class="wert" id="v">?</p></div><div class="tasten">${[1,2,3,4,5,6,7,8,9,'Weg',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
-    const show=()=>$('#v').textContent=v?`${fmt(+v)} ${unit}`:'?';
+    frame(`<div class="mitte frage"><p style="font-weight:800">${nm(ids[i])} schätzt</p><h2>${q}</h2><p class="wert leer" id="v">Dein Tipp</p></div><div class="tasten">${[1,2,3,4,5,6,7,8,9,'Weg',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
+    const show=()=>{$('#v').textContent=v?`${fmt(+v)} ${unit}`:'Dein Tipp';$('#v').classList.toggle('leer',!v)};
     document.querySelectorAll('.tasten button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
       if(k==='OK'){if(!v)return;rows.push([ids[i],Math.abs(v-sol),fmt(+v)]);snd.tick();return turn(i+1)}
       if(k==='Weg')v=v.slice(0,-1);else if(v.length<7)v=String(+(v+k));show()})};

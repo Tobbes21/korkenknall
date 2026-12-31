@@ -416,8 +416,8 @@ const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function schaetz(){
   const ids=S.cur.who.filter(P),[q,sol,unit]=pull('schaetz',GUESS).split('|'),year=!unit,fmt=n=>year?String(n):num(n),rows=[];
   const turn=i=>{if(i>=ids.length)return done();let v='';
-    frame(`<div class="mitte frage"><p style="font-weight:800">${nm(ids[i])} schätzt</p><h2>${q}</h2><p class="wert" id="v">?</p></div><div class="tasten">${[1,2,3,4,5,6,7,8,9,'Weg',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
-    const show=()=>$('#v').textContent=v?`${fmt(+v)} ${unit}`:'?';
+    frame(`<div class="mitte frage"><p style="font-weight:800">${nm(ids[i])} schätzt</p><h2>${q}</h2><p class="wert leer" id="v">Dein Tipp</p></div><div class="tasten">${[1,2,3,4,5,6,7,8,9,'Weg',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`);
+    const show=()=>{$('#v').textContent=v?`${fmt(+v)} ${unit}`:'Dein Tipp';$('#v').classList.toggle('leer',!v)};
     document.querySelectorAll('.tasten button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
       if(k==='OK'){if(!v)return;rows.push([ids[i],Math.abs(v-sol),fmt(+v)]);snd.tick();return turn(i+1)}
       if(k==='Weg')v=v.slice(0,-1);else if(v.length<7)v=String(+(v+k));show()})};
