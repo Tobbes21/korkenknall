@@ -599,7 +599,7 @@ const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1,klar:0},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1,exposed:1,mission:1,bus:1,klar:1},look:3,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0,ex:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -612,7 +612,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function load(d){
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
   if(d&&Array.isArray(d.P)){const f=fresh();S={...f,...d,set:{...f.set,...d.set}};
-    if(d.look!==2){S.look=2;S.set.pastel=1}          // Pastell ist jetzt Standard, einmalig umstellen
+    if(!(d.look>=2))S.set.pastel=1;                 // neue Standards, einmalig umstellen: Pastell,
+    if(d.look!==3){S.look=3;S.set.klar=1}          // einfache Schrift
     if(d.v!==VERSION){Object.assign(S,{v:VERSION,deck:{},bags:{},bag:[],shotDeck:[],shotAt:[],hist:[],rules:[],queue:[],keep:null,since:{mini:0,ex:0},cur:null});
       if(!d.len)S.len=(d.n||0)+40;if(S.P.length<2)S.live=0;S.cur=S.live?drawCard():null}}
 }
