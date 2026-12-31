@@ -9,7 +9,7 @@ const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c
 const EVERY={mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
-const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:0},v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0},n:0,live:0,hist:[],party:0});
+const fresh=()=>({screen:'home',P:[],tone:'harmlos',crash:0,set:{countdown:1,score:1,sound:1,shots:1,pastel:1},look:2,v:VERSION,len:40,shotAt:[],bags:{},deck:{},shotDeck:[],bag:[],cur:null,queue:[],rules:[],since:{mini:0},n:0,live:0,hist:[],party:0});
 let S=fresh();
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -22,6 +22,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function load(d){
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
   if(d&&Array.isArray(d.P)){const f=fresh();S={...f,...d,set:{...f.set,...d.set}};
+    if(d.look!==2){S.look=2;S.set.pastel=1}          // Pastell ist jetzt Standard, einmalig umstellen
     if(d.v!==VERSION){Object.assign(S,{v:VERSION,deck:{},bags:{},bag:[],shotDeck:[],shotAt:[],hist:[],rules:[],queue:[],keep:null,since:{mini:0},cur:null});
       if(!d.len)S.len=(d.n||0)+40;if(S.P.length<2)S.live=0;S.cur=S.live?drawCard():null}}
 }
@@ -152,22 +153,23 @@ const ART={
   water:'<svg viewBox="0 0 100 120"><path d="M50 2c22 34 38 52 38 76a38 38 0 0 1-76 0C12 54 28 36 50 2z"/></svg>'};
 ART.Abstimmung=ART['Alle zusammen']=ART.stern;
 const burst=(x,y,r,c,n=14)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="5" stroke-linecap="round">${[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n,q=i%2?r:r*.68;return`<path d="M${(Math.cos(a)*r*.3).toFixed(1)} ${(Math.sin(a)*r*.3).toFixed(1)}L${(Math.cos(a)*q).toFixed(1)} ${(Math.sin(a)*q).toFixed(1)}"/>`}).join('')}</g>`;
-const HERO=`<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#02120d"/><stop offset="1" stop-color="#0d4a39"/></linearGradient>
-<linearGradient id="g2"><stop stop-color="#2f9a6d"/><stop offset=".45" stop-color="#157050"/><stop offset="1" stop-color="#083d2c"/></linearGradient>
-<linearGradient id="g3"><stop stop-color="#ffe89a"/><stop offset=".5" stop-color="#f6c945"/><stop offset="1" stop-color="#b98412"/></linearGradient></defs>
-<path fill="url(#g1)" d="M0 0h400v440H0z"/>
-${burst(72,120,62,'#1fe0c4')}${burst(338,92,70,'#ff5c93',16)}${burst(356,268,38,'#ff8a1f',12)}${burst(34,276,30,'#f6c945',10)}
-<path fill="#031a14" d="M0 440v-70h26v-26h30v26h22v-52h34v40h30v-62l13-22 13 22v62h64v-34h36v34h20v-70h40v52h28v-24h44v124z"/>
-<g transform="rotate(14 200 300)">
-<path fill="#fff6dc" d="M186 116c-30-26-22-60-46-82 34 6 40 22 50 34 0-26-6-42 8-66 12 26 8 40 12 62 10-18 22-32 46-34-20 24-16 58-42 86z"/>
-<path fill="url(#g2)" d="M182 150h36v52c0 34 40 46 40 96v172H142V298c0-50 40-62 40-96z"/>
-<path fill="url(#g3)" d="M178 122h44v78c0 10 6 20 12 28h-68c6-8 12-18 12-28z"/><path fill="#ffe89a" d="M174 114h52v16h-52z"/>
-<path fill="#a8e8c8" opacity=".5" d="M154 300c0-24 10-36 20-50-6 22-8 36-8 60v120h-12z"/>
-<path fill="#fff6dc" d="M142 318h116v84H142z"/><path fill="#f6c945" d="M142 326h116v5H142zm0 63h116v5H142z"/>
-<g transform="translate(200 360) scale(.5)" fill="#05261d">${[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30})" d="M-3-12L0-${i%2?48:34} 3-12z"/>`).join('')}</g></g>
-<g transform="translate(266 34) rotate(38)"><path fill="#d9a25f" d="M-15-2h30l4 34h-38z"/><path fill="#b67c3c" d="M4-2h11l4 34H6z"/><path fill="#ecc083" d="M-20-20c0-12 40-12 40 0v18h-40z"/></g>
-<g fill="#ffe89a"><circle cx="150" cy="64" r="5"/><circle cx="292" cy="150" r="4"/><circle cx="120" cy="190" r="4"/><circle cx="226" cy="22" r="4"/><circle cx="312" cy="196" r="6"/><circle cx="94" cy="228" r="3"/></g></svg>`;
+const HERO=`<svg viewBox="0 0 390 430" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs><linearGradient id="g2"><stop stop-color="#3fae80"/><stop offset=".45" stop-color="#1d7f5c"/><stop offset="1" stop-color="#0c4a37"/></linearGradient>
+<linearGradient id="g3"><stop stop-color="#fff0b8"/><stop offset=".5" stop-color="#f6cf5f"/><stop offset="1" stop-color="#cf9a2a"/></linearGradient></defs>
+<circle cx="195" cy="250" r="172" fill="var(--mond)"/><circle cx="195" cy="250" r="126" fill="var(--mond2)"/>
+<g class="puls">${burst(62,96,54,'var(--f1)')}${burst(338,190,48,'var(--f2)',12)}</g><g class="puls zwei2">${burst(48,262,38,'var(--f3)',12)}${burst(318,58,34,'var(--f4)',10)}</g>
+<path fill="var(--stadt2)" d="M0 430V322h30v-22h34v40h26v-62h30v46h34v-28h30v44h40v-58h34v30h28v-44h36v66h30v-34h38v130z"/>
+<path fill="var(--stadt)" d="M0 430v-62h40v-24h30v34h34v-20h44v30h96v-40h32v24h34v-36h36v30h44v64z"/>
+<g transform="rotate(12 195 300)">
+<path fill="#fff" d="M181 104c-32-22-28-56-52-76 36 4 42 18 54 32-2-26-10-40 4-62 16 22 12 38 16 60 10-18 20-34 46-38-20 26-10 60-38 84z"/>
+<path fill="url(#g2)" d="M177 138h36v52c0 34 42 48 42 98v190H135V288c0-50 42-64 42-98z"/>
+<path fill="#bff0d8" opacity=".55" d="M147 292c0-24 12-38 22-52-6 22-9 38-9 62v140h-13z"/>
+<path fill="url(#g3)" d="M173 110h44v78c0 10 7 21 13 29h-70c6-8 13-19 13-29z"/><path fill="#fff0b8" d="M169 102h52v16h-52z"/>
+<path fill="#fff8ea" d="M135 312h120v96H135z"/><path fill="#f6cf5f" d="M135 320h120v5H135zm0 75h120v5H135z"/>
+<g transform="translate(195 360) scale(.58)" fill="#0c4a37">${[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30})" d="M-3-12L0-${i%2?48:34} 3-12z"/>`).join('')}</g></g>
+<g class="kork"><g transform="translate(262 20) rotate(34)"><path fill="#d9a25f" d="M-14-2h28l4 32h-36z"/><path fill="#b67c3c" d="M4-2h10l4 32H6z"/><path fill="#ecc083" d="M-19-19c0-12 38-12 38 0v17h-38z"/></g></g>
+<g fill="#fff"><circle cx="150" cy="40" r="6"/><circle cx="296" cy="120" r="5"/><circle cx="122" cy="82" r="4"/><circle cx="246" cy="84" r="4"/><circle cx="108" cy="176" r="5"/><circle cx="282" cy="156" r="3"/></g>
+${[[96,30,'--f2',20],[182,14,'--f4',-30],[352,118,'--f1',50],[20,178,'--f4',10],[130,132,'--f3',70],[300,250,'--f3',-20],[84,214,'--f1',-50],[366,262,'--f4',35]].map(([x,y,c,a])=>`<rect transform="translate(${x} ${y}) rotate(${a})" width="13" height="6" rx="2" fill="var(${c})"/>`).join('')}</svg>`;
 const BOMBE='<svg class="bombe" viewBox="0 0 200 200" aria-hidden="true"><path d="M138 62c14-26 34-18 40-38" fill="none" stroke="#6b4a1c" stroke-width="9" stroke-linecap="round"/><path fill="#fff" d="M178 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><circle cx="94" cy="118" r="76" fill="#12100c"/><path fill="#3a332a" d="M44 100c4-24 20-38 42-42-16 14-24 26-26 46-2 10-18 8-16-4z"/><path fill="#12100c" d="M116 44l34 22-14 20-34-22z"/></svg>';
 const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 4 50 28 60 4 90 6 94 30c2 14-4 30-44 62z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4l36 46-36 46-36-46z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4c36 34 44 40 40 58-3 16-24 18-34 6 0 12 4 20 10 26H34c6-6 10-14 10-26-10 12-31 10-34-6C6 44 14 38 50 4z"/></svg>'];
 
@@ -180,14 +182,14 @@ function draw(anim){
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='len')lenView();else if(S.screen==='end')endView();else game(anim);
 }
 function home(){
-  app.innerHTML=`<section class="seite start"><div class="bild" style="flex-basis:${S.P.length>3?190:300}px">${HERO}</div><h1>Korkenknall</h1>
-  <p>${S.P.length<2?'Wer spielt mit? Tragt 2 bis 8 Namen ein.':'Tippt auf einen Namen, um ihn zu entfernen.'}</p>
-  ${nameForm()}
-  ${S.live?'<button class="gross" data-a="resume">Spiel fortsetzen</button><button class="leise" data-a="toTone">Neues Spiel</button>':`<button class="gross" data-a="toTone" ${S.P.length<2?'disabled':''}>Los geht’s</button>`}
-  <div class="zeile"><button class="leise" data-a="minis" ${S.P.length<2?'disabled':''}>Minispiele</button><button class="leise" data-a="settings">Einstellungen</button></div></section>`;
+  const no=S.P.length<2?'disabled':'';
+  app.innerHTML=`<section class="seite start"><div class="plakat"><h1>Korkenknall</h1>${HERO}</div><div class="tafel">
+  <h2>Wer spielt mit?</h2><p>${S.P.length<2?'Tragt 2 bis 8 Namen ein.':'Antippen entfernt einen Namen.'}</p>${nameForm()}
+  ${S.live?'<button class="gross" data-a="resume">Spiel fortsetzen</button>':`<button class="gross" data-a="toTone" ${no}>Los geht’s</button>`}
+  <div class="knoepfe">${S.live?'<button data-a="toTone">Neues Spiel</button>':''}<button data-a="minis" ${no}>Minispiele</button><button data-a="settings">Einstellungen</button></div></div></section>`;
 }
 const nameForm=()=>`<form id="nf"><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done" ${S.P.length>7?'disabled':''}><button ${S.P.length>7?'disabled':''}>Dazu</button></form>
-  <p id="nerr" role="status" style="color:var(--gold);font-weight:700"></p><div class="namen">${S.P.map(p=>`<button data-a="del" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${esc(p.name)}<span>×</span></button>`).join('')}</div>`;
+  <p id="nerr" role="status" style="color:var(--ti);font-weight:700"></p><div class="namen">${S.P.map((p,i)=>`<button style="background:${color(['harmlos','frech','ab18','water','shot'][i%5])}" data-a="del" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${esc(p.name)}<span>×</span></button>`).join('')}</div>`;
 function toneView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="home">Zurück</button><h1>Welcher Ton?</h1></header>
   ${Object.entries(TONES).map(([k,t])=>`<button class="feld" style="background:${color(k)}" data-a="tone" data-v="${k}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</section>`;
@@ -234,7 +236,7 @@ function endView(){
   give(s.filter(p=>left.has(p.id)).pop(),'Fährt morgen Brötchen holen');
   const rest=['Solide Leistung','Heimlich mitgetrunken?','Ausdauer mit Stil','Bester Nebencharakter','Immer dabei, nie schuld'];
   S.P.forEach((p,i)=>give(p,rest[i%5]));
-  app.innerHTML=`<section class="seite"><h1 style="font-size:52px;color:var(--gold);margin:8px 0">Endstand</h1><p>${S.n} Karten gespielt.</p>
+  app.innerHTML=`<section class="seite"><h1 style="font-size:52px;color:var(--ti);margin:8px 0">Endstand</h1><p>${S.n} Karten gespielt.</p>
   ${S.set.score?`<ul class="liste end" style="margin:14px 0">${s.map(p=>`<li><span>${esc(p.name)}<small>${title[p.id]}</small></span><span style="text-align:right;font-size:16px">${sips(p.sips)}<br>${p.shots?p.shots+(p.shots>1?' Shots, ':' Shot, '):''}${p.wins} ${p.wins===1?'Sieg':'Siege'}</span></li>`).join('')}</ul>`:''}
   <div class="fuell"></div><button class="gross" data-a="toTone">Neue Runde</button><button class="leise" data-a="home">Zum Start</button></section>`;
 }
@@ -242,11 +244,11 @@ function endView(){
 const showSheet=h=>{stop();sheet.innerHTML=`<section class="blatt">${h}</section>`};
 const closeSheet=()=>{sheet.innerHTML='';draw()};
 const sw=(k,t,s)=>`<button class="schalter" role="switch" aria-checked="${!!S.set[k]}" data-a="toggle" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
-function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('pastel','Pastellfarben','Sanftere Farben im Spiel')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
+function settings(){showSheet(`<h1>Einstellungen</h1><div>${sw('countdown','Mitternachts-Countdown','Ab 23:50 Uhr an Silvester, um 0 Uhr Feuerwerk')}${sw('score','Punktestand','Schlucke, Shots und Siege mit Titeln am Ende')}${sw('sound','Sounds','Ticken, Knall und Jubel')}${sw('pastel','Pastellfarben','Sanfte Farben in der ganzen App')}${sw('shots','Shot-Karten','Selten, immer gegen eine Aufgabe tauschbar')}</div>
   <button class="sek" data-a="testSound">Ton testen</button><button class="sek" data-a="testNight">Countdown testen</button>
   <p style="font-size:15px">Geht der Bildschirm von selbst aus? iPhone-Einstellungen, Anzeige &amp; Helligkeit, Automatische Sperre auf „Nie“.</p><div class="fuell"></div><button class="gross" data-a="close">Fertig</button>`)}
 function menu(){showSheet(`<h1>Menü</h1><h2>Wer spielt mit?</h2>${nameForm()}
-  <h2>Intensität</h2><div class="kachel">${['Normal','Crashout'].map((t,i)=>`<button data-a="setCrash" data-v="${i}" aria-pressed="${S.crash===i}" style="${S.crash===i?'background:var(--gold);color:var(--ink)':''}">${t}</button>`).join('')}</div>
+  <h2>Intensität</h2><div class="kachel">${['Normal','Crashout'].map((t,i)=>`<button data-a="setCrash" data-v="${i}" aria-pressed="${S.crash===i}" style="${S.crash===i?'background:var(--kn);color:var(--knt)':''}">${t}</button>`).join('')}</div>
   <h2>Ton</h2><div class="kachel" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(TONES).map(([k,t])=>`<button data-a="setTone" data-v="${k}" aria-pressed="${S.tone===k}" style="${S.tone===k?`background:${color(k)};color:var(--ink)`:''}">${t[0]}</button>`).join('')}</div>
   <button class="sek" data-a="settings">Einstellungen</button><button class="sek" data-a="finish">Spiel beenden und Endstand zeigen</button><div class="fuell"></div><button class="gross" data-a="close">Weiterspielen</button>`)}
 function minis(){showSheet(`<h1>Minispiele</h1><p>Sucht euch eins aus und spielt es direkt.</p><div class="kachel">${Object.entries(MINI).map(([k,m])=>`<button data-a="one" data-v="${k}" ${S.P.length<(m.min||2)?'disabled':''}>${m.name}${S.P.length<(m.min||2)?`<br><small>ab ${m.min} Leuten</small>`:''}</button>`).join('')}</div><div class="fuell"></div><button class="gross" data-a="close">Zurück</button>`)}

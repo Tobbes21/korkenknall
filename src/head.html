@@ -11,10 +11,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
 <style>
 :root{--glas:#05261d;--glas2:#0c3b2e;--gold:#f6c945;--ink:#12100c;--hell:#fff6dc;--ton:#1fe0c4;
---o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--dis:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
+--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--dis:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+--bg:#05261d;--fg:#fff6dc;--fl:#0c3b2e;--ti:#f6c945;--kn:#f6c945;--knt:#12100c;--li:#1d5342;--leis:#b9d6cb;--feld:#031a14;
+--himmel:#0d4a39;--mond:#125a46;--mond2:#1a6b54;--stadt:#05261d;--stadt2:#0a3a2d;--f1:#1fe0c4;--f2:#ff5c93;--f3:#ff8a1f;--f4:#f6c945}
+.pastell{--bg:#fff8ea;--fg:#17392f;--fl:#f3e6cf;--ti:#17392f;--kn:#17392f;--knt:#fff8ea;--li:#e6d8bd;--leis:#5c6f66;--feld:#fff;
+--himmel:#ffc9d6;--mond:#ffd9d6;--mond2:#ffe9d3;--stadt:#f59fb6;--stadt2:#fbb5c5;--f1:#fff;--f2:#2f9e8c;--f3:#f0894a;--f4:#e4577f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{color-scheme:dark;background:var(--glas);color:var(--hell);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{color-scheme:dark;background:var(--bg);color:var(--fg);font:500 17px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 input{-webkit-user-select:text;user-select:text}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
@@ -23,27 +27,33 @@ h1,h2{font-family:var(--dis);font-weight:400;line-height:1.04;margin:0;text-wrap
 p{margin:0}
 #app{position:fixed;inset:0;max-width:520px;margin:auto}
 .seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.gross{min-height:60px;border-radius:18px;background:var(--gold);color:var(--ink);font:400 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
+.gross{min-height:60px;border-radius:18px;background:var(--kn);color:var(--knt);font:400 23px/1.1 var(--dis);padding:12px 18px;width:100%;flex:none}
 .gross:active,.zwei button:active{transform:scale(.97)}
 .gross:disabled{opacity:.4}
 .leise{min-height:48px;font-weight:700;padding:0 12px;flex:none}
 .zeile{display:flex;gap:10px;align-items:center}.zeile>*{flex:1}
 .fuell{flex:1}
 /* Start */
-.bild{margin:calc(-14px - var(--o)) -18px 0;flex:1 0 300px;max-height:470px;position:relative;overflow:hidden}
-.bild svg{position:absolute;inset:0;width:100%;height:100%}
-.start h1{font-size:clamp(46px,14.5vw,68px);color:var(--gold);margin:-8px 0 6px}
+.start{padding:0!important;background:var(--himmel)}
+.plakat{flex:1 0 250px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding-top:calc(var(--o) + 16px)}
+.plakat h1{font-size:min(16.6vw,82px);text-align:center;color:var(--ti);position:relative;z-index:1}
+.plakat svg{flex:1;width:100%;min-height:0;display:block;margin-top:6px;overflow:visible}
+.tafel{position:relative;background:var(--bg);border-radius:30px 30px 0 0;margin-top:-26px;padding:22px 20px calc(var(--u) + 14px);flex:none}
+.tafel h2{font-size:28px}.tafel>p:nth-of-type(1){color:var(--leis);margin-top:2px}
+.knoepfe{display:flex;gap:8px;margin-top:10px}.knoepfe button{flex:1 1 auto;min-height:50px;border-radius:16px;background:var(--fl);font-weight:800;font-size:15px;padding:0 6px}.knoepfe button:disabled{opacity:.45}
+.puls{transform-origin:50% 40%;animation:puls 2.6s ease-in-out infinite alternate}.zwei2{animation-delay:-1.3s}@keyframes puls{from{opacity:.55;transform:scale(.97)}}
+.kork{animation:kork 1.9s ease-in-out infinite alternate}@keyframes kork{to{transform:translate(7px,-9px)}}
 .namen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.namen button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--glas2);font-weight:700}
-.namen button span{color:var(--gold);margin-left:8px}
+.namen button{min-height:44px;padding:0 14px;border-radius:22px;color:var(--ink);font-weight:800}
+.namen button span{opacity:.6;margin-left:8px}
 form{display:flex;gap:8px;margin:14px 0 0}
-form input{flex:1;min-height:52px;border-radius:14px;border:2px solid #39705f;background:#031a14;padding:0 14px;font-size:17px}
-form input::placeholder{color:#9fc2b5}
-form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weight:800}
+form input{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--li);background:var(--feld);padding:0 14px;font-size:17px}
+form input::placeholder{color:var(--leis)}
+form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:800}
 /* Auswahl */
 .wahl{padding:0;gap:0;overflow:hidden}
 .wahl header{padding:calc(var(--o) + 12px) 18px 18px}
-.wahl h1{font-size:38px;color:var(--gold)}
+.wahl h1{font-size:38px;color:var(--ti)}
 .feld{flex:1;text-align:left;color:var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end}
 .feld b{font:400 clamp(38px,12vw,52px)/1 var(--dis)}.feld:last-child{padding-bottom:calc(var(--u) + 22px)}
 .feld:active{filter:brightness(1.1)}
@@ -95,20 +105,20 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .liste{width:100%;list-style:none;margin:0;padding:0;font-weight:800;font-size:19px}
 .liste li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid rgba(18,16,12,.2)}
 /* Blatt */
-.blatt{position:absolute;inset:0;background:var(--glas);z-index:20;overflow-y:auto;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 24px);display:flex;flex-direction:column;gap:14px}
-.blatt h1{font-size:38px;color:var(--gold)}.blatt h2{font-size:24px;margin-top:8px}
-.schalter{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;text-align:left;width:100%;border-bottom:1px solid #1d5342;font-weight:700;flex:none}
-.schalter small{display:block;font-weight:500;font-size:14px;color:#b9d6cb}
-.schalter i{flex:none;width:56px;height:34px;border-radius:17px;background:#31584b;position:relative}
+.blatt{position:absolute;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:calc(var(--o) + 14px) 18px calc(var(--u) + 24px);display:flex;flex-direction:column;gap:14px}
+.blatt h1{font-size:38px;color:var(--ti)}.blatt h2{font-size:24px;margin-top:8px}
+.schalter{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;text-align:left;width:100%;border-bottom:1px solid var(--li);font-weight:700;flex:none}
+.schalter small{display:block;font-weight:500;font-size:14px;color:var(--leis)}
+.schalter i{flex:none;width:56px;height:34px;border-radius:17px;background:color-mix(in srgb,var(--fg) 28%,var(--bg));position:relative}
 .schalter i::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;left:3px;top:3px;background:var(--hell);transition:left .15s}
-.schalter[aria-checked=true] i{background:var(--gold)}.schalter[aria-checked=true] i::after{left:25px;background:var(--ink)}
+.schalter[aria-checked=true] i{background:var(--kn)}.schalter[aria-checked=true] i::after{left:25px;background:var(--knt)}
 .kachel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kachel button{min-height:68px;border-radius:16px;background:var(--glas2);font-weight:800;padding:8px}
+.kachel button{min-height:68px;border-radius:16px;background:var(--fl);font-weight:800;padding:8px}
 .kachel button:disabled{opacity:.4}
-.sek{min-height:54px;border-radius:16px;background:var(--glas2);font-weight:800;width:100%;flex:none}
-.end li{border-color:#1d5342;align-items:center}.end small{display:block;color:var(--gold);font-size:15px}
+.sek{min-height:54px;border-radius:16px;background:var(--fl);font-weight:800;width:100%;flex:none}
+.end li{border-color:var(--li);align-items:center}.end small{display:block;color:var(--leis);font-size:15px}
 /* Mitternacht */
-#nacht{position:absolute;inset:0;z-index:50;background:#021711;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#nacht{position:absolute;inset:0;z-index:50;background:#021711;color:var(--hell);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #nacht.da{display:flex}#nacht canvas{position:absolute;inset:0;width:100%;height:100%}
 #nacht>*:not(canvas){position:relative}
 #nacht .zahl{font:400 clamp(130px,52vw,260px)/1 var(--dis);color:var(--gold);font-variant-numeric:tabular-nums}
@@ -150,7 +160,8 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .spiel .mitte.ganz{grid-area:3/1/6/3}.regal{display:flex;gap:6px;width:100%;justify-content:center;flex:0 1 200px;min-height:0}.regal button{flex:1;max-width:84px;height:100%}.regal svg{width:100%;height:100%}.regal .leer{opacity:.3}.regal .leer .k,.regal .knall .k{display:none}.regal .knall{transform:scale(1.18);filter:drop-shadow(0 0 0 #fff);background:#fff;border-radius:16px}
 .frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}.wert.leer{opacity:.45}
 .tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
-.kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}
+.kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}#nacht .gross{background:var(--gold);color:var(--ink)}
+@media (orientation:landscape){.plakat{flex-basis:170px}.plakat h1{font-size:46px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 </style>
