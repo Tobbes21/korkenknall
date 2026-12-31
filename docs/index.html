@@ -169,6 +169,9 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
 .kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}#nacht .gross{background:var(--gold);color:var(--ink)}
 @media (orientation:landscape){.plakat{flex-basis:170px}.plakat h1{font-size:46px}}
+/* Installierte App: ganze Bildschirmhöhe nutzen. Falls doch ein Rand bleibt, hat er die Farbe des Bildschirms. */
+@media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
+body:has(.wahl){background:var(--letzte)}body.spielt{background:var(--ton)}body:has(.blatt){background:var(--bg)}body:has(#nacht.da){background:#021711}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .spiel .karte{margin-inline:-16px;padding-inline:18px}.karte>svg{right:-34px}.karte u{white-space:nowrap}
 </style>
@@ -675,6 +678,7 @@ const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 
 function draw(anim){
   save();
   document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:S.tone));
+  document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
   document.body.classList.toggle('pastell',!!S.set.pastel);
   document.body.classList.toggle('spielt',S.screen==='game');
   if(S.screen==='home')home();else if(S.screen==='tone')toneView();else if(S.screen==='crash')crashView();else if(S.screen==='len')lenView();else if(S.screen==='end')endView();else game(anim);

@@ -1,5 +1,5 @@
 /* Offline: erst Netz (max. 3 s), sonst gespeicherte Fassung */
-const C='korkenknall-6',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','bagel.woff2','bagel-ext.woff2','figtree.woff2','figtree-ext.woff2'];
+const C='korkenknall-7',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','bagel.woff2','bagel-ext.woff2','figtree.woff2','figtree-ext.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('korkenknall-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
