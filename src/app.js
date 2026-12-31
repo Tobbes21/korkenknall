@@ -51,7 +51,7 @@ function fill(t,who){
   return esc(t).replace(/\{([AB123])\}/g,(m,x)=>x>0?`<u>${sips(amount(x))}</u>`:`<u>${nm(who[x==='A'?0:1])}</u>`);
 }
 /* Zufällig ziehen, ohne Wiederholung, bis alles einmal dran war */
-function pull(key,list){let b=S.bags[key];if(!b?.length)b=S.bags[key]=mix(list.keys());return list[b.pop()]??list[0]}
+function pull(key,list){let b=S.bags[key]?.filter(i=>i<list.length);S.bags[key]=b;if(!b?.length)b=S.bags[key]=mix(list.keys());return list[b.pop()]??list[0]}
 function drawCard(){
   const all=DECK[S.tone], keys=S.rules.map(r=>r.k);
   const ok=i=>{const c=all[i];return c&&c.min<=S.P.length&&!(c.r&&(S.rules.length>1||keys.includes(c.k)||S.lastRule))};
