@@ -390,11 +390,12 @@ const HORSE=c=>`<svg viewBox="0 0 120 80"><g fill="${c}"><path d="M20 34c14-9 40
 const HORSES=[['Blitz','#12100c'],['Konfetti','#b3122b'],['Prosecco','#fff6dc'],['Schnecke','#155c46']];
 function pferde(){
   const ids=S.cur.who.filter(P),bets=[];let lv=1;
+  const on=k=>bets.filter(b=>b[1]===k).map(b=>`<span>${nm(b[0])} <em>${b[2]}</em></span>`).join(' ');
   const bet=i=>{if(i>=ids.length)return race();const show=()=>{
-    frame(`<div class="mitte"><p style="font-weight:800">Es setzt</p><h2>${nm(ids[i])}</h2><div class="stufen">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${l===lv}" class="${l===lv?'an':''}">${sips(amount(l))}</button>`).join('')}</div></div><div class="pick pferdwahl">${HORSES.map((h,k)=>`<button data-h="${k}">${HORSE(h[1])}${h[0]}</button>`).join('')}</div>`);
+    frame(`<div class="mitte"><p style="font-weight:800">Es setzt</p><h2>${nm(ids[i])}</h2><div class="stufen">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${l===lv}" class="${l===lv?'an':''}">${sips(amount(l))}</button>`).join('')}</div></div><div class="pick pferdwahl">${HORSES.map((h,k)=>`<button data-h="${k}">${HORSE(h[1])}${h[0]}<small>${on(k)}</small></button>`).join('')}</div>`);
     document.querySelectorAll('.stufen button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;show()});
     const t=performance.now();document.querySelectorAll('.pferdwahl button').forEach(b=>b.onclick=()=>{if(performance.now()-t<250)return;bets.push([ids[i],+b.dataset.h,amount(lv)]);snd.tick();lv=1;bet(i+1)})};show()};
-  const race=()=>{busy=true;frame(`<div class="bahnen">${HORSES.map((h,k)=>`<div><b>${h[0]}</b><small>${bets.filter(b=>b[1]===k).map(b=>nm(b[0])).join(', ')}</small><i>${HORSE(h[1])}</i></div>`).join('')}</div>`,'rennen');
+  const race=()=>{busy=true;frame(`<div class="bahnen">${HORSES.map((h,k)=>`<div><b>${h[0]}</b><small>${on(k)}</small><i>${HORSE(h[1])}</i></div>`).join('')}</div>`,'rennen');
     const els=[...document.querySelectorAll('.bahnen i')],x=[0,0,0,0],v=[1,1,1,1];let steps=0,won=-1;
     after(900,()=>{snd.go();each(60,()=>{if(won>=0)return;if(steps++%8===0)for(let k=0;k<4;k++)v[k]=.35+Math.random()*1.25;if(steps%5===0)snd.tick();
       x.forEach((_,k)=>{x[k]+=v[k];els[k].style.left=`calc((100% - 78px) * ${Math.min(1,x[k]/100)})`});

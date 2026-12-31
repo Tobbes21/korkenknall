@@ -145,7 +145,7 @@ form button{min-width:104px;border-radius:14px;background:var(--glas2);font-weig
 .tabu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tabu span{background:var(--ink);color:var(--hell);border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px}
 .tabuf .zwei button{font-size:20px;min-height:84px}
 .stufen{display:flex;gap:8px}.stufen button{min-height:48px;padding:0 14px;border-radius:14px;background:rgba(18,16,12,.13);font-weight:800}.stufen .an{background:var(--ink);color:var(--gold)}
-.spiel:has(>.pferdwahl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spiel .pferdwahl{align-self:center}.pferdwahl button{min-height:120px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pferdwahl svg{height:58px}
+.spiel:has(>.pferdwahl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spiel .pferdwahl{align-self:center}.pferdwahl button{min-height:120px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pferdwahl svg{height:44px;flex:none}.pferdwahl button{height:calc(50cqmin - 20px);white-space:normal;padding:4px 6px}.pferdwahl small,.bahnen small{font-size:13px;line-height:1.35;font-weight:700}.pferdwahl small:empty{display:none}.pferdwahl span,.bahnen span{white-space:nowrap;margin-right:5px}.pferdwahl em,.bahnen em{font-style:normal;background:var(--ink);color:var(--gold);border-radius:6px;padding:0 5px}
 .bahnen{grid-area:1/1/6/3;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}.bahnen div{position:relative;border-radius:12px;background:rgba(18,16,12,.12);border-right:12px double var(--ink);overflow:hidden;padding:6px 12px}.bahnen b{font:400 19px/1 var(--dis)}.bahnen small{font-size:13px;font-weight:700;margin-left:10px}.bahnen i{position:absolute;left:0;bottom:4px;width:78px;height:50px}.bahnen svg{height:50px}
 .spiel .mitte.ganz{grid-area:3/1/6/3}.regal{display:flex;gap:6px;width:100%;justify-content:center;flex:0 1 200px;min-height:0}.regal button{flex:1;max-width:84px;height:100%}.regal svg{width:100%;height:100%}.regal .leer{opacity:.3}.regal .leer .k,.regal .knall .k{display:none}.regal .knall{transform:scale(1.18);filter:drop-shadow(0 0 0 #fff);background:#fff;border-radius:16px}
 .frage{text-align:left!important;align-items:flex-start!important}.frage h2{font-size:32px!important}.wert{font:400 36px/1.1 var(--dis)}.wert.leer{opacity:.45}
@@ -870,11 +870,12 @@ const HORSE=c=>`<svg viewBox="0 0 120 80"><g fill="${c}"><path d="M20 34c14-9 40
 const HORSES=[['Blitz','#12100c'],['Konfetti','#b3122b'],['Prosecco','#fff6dc'],['Schnecke','#155c46']];
 function pferde(){
   const ids=S.cur.who.filter(P),bets=[];let lv=1;
+  const on=k=>bets.filter(b=>b[1]===k).map(b=>`<span>${nm(b[0])} <em>${b[2]}</em></span>`).join(' ');
   const bet=i=>{if(i>=ids.length)return race();const show=()=>{
-    frame(`<div class="mitte"><p style="font-weight:800">Es setzt</p><h2>${nm(ids[i])}</h2><div class="stufen">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${l===lv}" class="${l===lv?'an':''}">${sips(amount(l))}</button>`).join('')}</div></div><div class="pick pferdwahl">${HORSES.map((h,k)=>`<button data-h="${k}">${HORSE(h[1])}${h[0]}</button>`).join('')}</div>`);
+    frame(`<div class="mitte"><p style="font-weight:800">Es setzt</p><h2>${nm(ids[i])}</h2><div class="stufen">${[1,2,3].map(l=>`<button data-l="${l}" aria-pressed="${l===lv}" class="${l===lv?'an':''}">${sips(amount(l))}</button>`).join('')}</div></div><div class="pick pferdwahl">${HORSES.map((h,k)=>`<button data-h="${k}">${HORSE(h[1])}${h[0]}<small>${on(k)}</small></button>`).join('')}</div>`);
     document.querySelectorAll('.stufen button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;show()});
     const t=performance.now();document.querySelectorAll('.pferdwahl button').forEach(b=>b.onclick=()=>{if(performance.now()-t<250)return;bets.push([ids[i],+b.dataset.h,amount(lv)]);snd.tick();lv=1;bet(i+1)})};show()};
-  const race=()=>{busy=true;frame(`<div class="bahnen">${HORSES.map((h,k)=>`<div><b>${h[0]}</b><small>${bets.filter(b=>b[1]===k).map(b=>nm(b[0])).join(', ')}</small><i>${HORSE(h[1])}</i></div>`).join('')}</div>`,'rennen');
+  const race=()=>{busy=true;frame(`<div class="bahnen">${HORSES.map((h,k)=>`<div><b>${h[0]}</b><small>${on(k)}</small><i>${HORSE(h[1])}</i></div>`).join('')}</div>`,'rennen');
     const els=[...document.querySelectorAll('.bahnen i')],x=[0,0,0,0],v=[1,1,1,1];let steps=0,won=-1;
     after(900,()=>{snd.go();each(60,()=>{if(won>=0)return;if(steps++%8===0)for(let k=0;k<4;k++)v[k]=.35+Math.random()*1.25;if(steps%5===0)snd.tick();
       x.forEach((_,k)=>{x[k]+=v[k];els[k].style.left=`calc((100% - 78px) * ${Math.min(1,x[k]/100)})`});
