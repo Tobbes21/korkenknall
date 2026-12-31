@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Korkenknall</title>
-<meta name="claude:search" content="Trinkspiel-App für Silvester auf dem iPhone, auf Deutsch. Namen eingeben, Ton und Intensität wählen, dann Aufgabenkarten und 13 Minispiele spielen, mit Mitternachts-Countdown, Punktestand und Sounds. Flaschengrün mit Gold und knalligen Karten. Partyspiel ähnlich wie Picolo.">
+<meta name="claude:search" content="Trinkspiel-App für Silvester auf dem iPhone, auf Deutsch. Namen eingeben, Ton und Intensität wählen, dann Aufgabenkarten und 14 Minispiele spielen, mit Mitternachts-Countdown, Punktestand und Sounds. Flaschengrün mit Gold und knalligen Karten. Partyspiel ähnlich wie Picolo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Korkenknall">
@@ -162,6 +162,18 @@ form button{min-width:104px;border-radius:14px;background:var(--fl);font-weight:
 .tasten,.felder{grid-area:1/2/6/3;display:grid;gap:7px}.tasten{grid-template-columns:repeat(3,1fr)}.tasten button{border-radius:14px;background:rgba(18,16,12,.13);font:400 24px var(--dis)}.tasten button:last-child{background:var(--ink);color:var(--gold)}
 .kettef{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}.felder{grid-template-columns:1fr 1fr;gap:12px}.felder button{border-radius:22px;background:var(--ink);opacity:.28;touch-action:none}.felder .an{opacity:1;background:#fff}#nacht button{margin-top:16px}#nacht .gross{background:var(--gold);color:var(--ink)}
 @media (orientation:landscape){.plakat{flex-basis:170px}.plakat h1{font-size:46px}}
+/* Exposed */
+.exp{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.exl{grid-area:3/1/6/2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:0;font-weight:700}
+.exl h2{font-size:38px}.exl h2.solo{font-size:62px}.exl h2.viele{font-size:34px}.exl .fr{font-weight:800;font-size:20px;line-height:1.2}.exl u{text-decoration:none;box-shadow:inset 0 -.32em rgba(255,255,255,.55)}
+.stempel{font:400 24px/1 var(--dis);background:var(--ink);color:var(--ton);padding:9px 16px 10px;border-radius:10px;transform:rotate(-3deg)}
+.exr{grid-area:2/2/6/3;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
+.auge{flex:1;min-height:0;display:grid;place-items:center}.auge svg{width:min(100%,300px);max-height:100%}
+.punkte{display:flex;gap:8px}.punkte i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}.punkte .an{background:var(--ink)}
+.wahlen{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;grid-auto-rows:minmax(0,1fr);min-height:0}.wahlen button{max-height:88px;align-self:center;height:100%;border-radius:16px;background:rgba(255,255,255,.62);font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;padding:0 6px}.wahlen button:active{background:var(--ink);color:var(--ton)}
+.stimmen{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0}.stimmen li{display:grid;grid-template-columns:92px minmax(0,1fr) 18px;gap:8px;align-items:center;font-weight:800;font-size:15px;line-height:1.2}.stimmen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stimmen i{height:16px;border-radius:8px;background:rgba(18,16,12,.12);overflow:hidden}.stimmen i b{display:block;height:100%;border-radius:8px;background:rgba(18,16,12,.5)}.stimmen .vorn b{background:#e4577f}.stimmen em{font-style:normal;text-align:right}
+.exp .unten{width:100%}.exp .unten button:not(.weiter){flex:1 0 100%;min-height:44px}.exp.neu .exl>*{animation:rein .28s cubic-bezier(.2,1.3,.5,1) backwards}.exl .stempel{animation:none!important}
+.trommel{animation:puls .4s infinite alternate}
 /* Installierte App: ganze Bildschirmhöhe nutzen. Falls doch ein Rand bleibt, hat er die Farbe des Bildschirms. */
 @media (display-mode:standalone){#app{bottom:auto;height:100vh;height:100lvh}}
 body:has(.wahl){background:var(--letzte)}body.spielt{background:var(--ton)}body:has(.blatt){background:var(--bg)}body:has(#nacht.da){background:#021711}
