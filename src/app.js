@@ -4,8 +4,8 @@ const $=s=>document.querySelector(s), app=$('#bild'), sheet=$('#blatt'), night=$
 const KEY='korkenknall1';
 const TONES={harmlos:['Harmlos','Lustig, für jede Runde','#1fe0c4'],frech:['Frech','Peinliche Fragen und Sticheleien','#ff8a1f'],ab18:['Ab 18','Flirten und Anzügliches, nur für Erwachsene','#ff5c93']};
 const SIPS={0:[0,1,2,3],1:[0,2,3,5]};           // Normal / Crashout
-const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',mission:'#c5d6ff',bus:'#ffe39a',end:'#fff6dc'};
-const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',mission:'#7fa6ff',bus:'#ffc91f',end:'#fff6dc'}[k];
+const PASTEL={harmlos:'#ade8de',frech:'#ffd0a3',ab18:'#ffc2d3',water:'#c3e4fa',shot:'#f7e3a3',exposed:'#d8cbfa',mission:'#c5d6ff',bus:'#ffe39a',mini:'#cfeaa6',ehrung:'#ffd9d6',end:'#fff6dc'};
+const color=k=>S.set.pastel?PASTEL[k]:TONES[k]?.[2]??{water:'#62c9ff',shot:'#f6c945',exposed:'#a98bff',mission:'#7fa6ff',bus:'#ffc91f',mini:'#a9e03c',ehrung:'#ffd9d6',end:'#fff6dc'}[k];
 const EVERY={exposed:2,mini:3,shot:[40,25]};               // Abstände in Karten; Wasser einmal zur Halbzeit
 const LEN={20:'Kurz',40:'Mittel',60:'Lang'};
 const VERSION=3;                                 // erhöhen, wenn Karten oder Spiele sich ändern
@@ -66,7 +66,7 @@ function drawCard(){
 const cardOf=x=>x.k==='shot'?SHOT[x.i]:DECK[x.tone][x.i];
 
 /* ---------- Ablauf ---------- */
-function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:S.set.mission?[{k:'mission',i:0}]:[],M:null,bilanz:0,bus:0,rules:[],hist:[],n:0,since:{mini:0,ex:0},bag:[],lastRule:false,water:0,shotAt:shotPlan()});
+function startGame(){Object.assign(S,{screen:'game',live:1,cur:null,queue:S.set.mission?[{k:'mission',i:0}]:[],M:null,bilanz:0,bus:0,ehr:0,fahrer:0,rules:[],hist:[],n:0,since:{mini:0,ex:0},bag:[],lastRule:false,water:0,shotAt:shotPlan()});
   S.P.forEach(p=>Object.assign(p,{sips:0,shots:0,wins:0,turns:0}));next(true)}
 /* Shots: im Schnitt einer pro 40 (Normal) oder 25 (Crashout) Karten, zufällig verteilt */
 function shotPlan(){const n=Math.floor(S.len/EVERY.shot[S.crash]+Math.random());return mix([...Array(S.len-4).keys()].map(i=>i+3)).slice(0,n)}
@@ -84,8 +84,9 @@ function next(skip){
     if(S.n>=S.len){S.rules.forEach(r=>S.queue.push({k:'end',text:r.e,who:r.who}));S.rules=[]}  // letzte Karte: offene Regeln enden
   }
   if(S.queue.length)S.cur=S.queue.shift();
-  else if(S.n>=S.len){                              // Schluss: Missionen auflösen, Busfahrer, Endstand
+  else if(S.n>=S.len){                              // Schluss: Missionen auflösen, Siegerehrung, Busfahrer, Ende
     if(S.M&&!S.bilanz){S.bilanz=1;S.cur={k:'bilanz'}}
+    else if(S.set.score&&!S.ehr){const o=mix(S.P).sort((a,b)=>b.sips-a.sips||b.shots-a.shots).map(p=>p.id);S.ehr=1;S.fahrer=o[o.length-1];S.cur={k:'ehrung',o}}
     else if(S.set.bus&&!S.bus){S.bus=1;S.cur=newMini('bus')}
     else return finish()}
   else if(!S.water&&S.n>=S.len/2){S.water=1;S.cur={k:'water'}}
@@ -180,9 +181,13 @@ const BOMBE='<svg class="bombe" viewBox="0 0 200 200" aria-hidden="true"><path d
 const SUIT=['<svg viewBox="0 0 100 100"><path d="M50 92C10 60 4 44 6 30 10 6 40 4 50 28 60 4 90 6 94 30c2 14-4 30-44 62z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4l36 46-36 46-36-46z"/></svg>','<svg viewBox="0 0 100 100"><path d="M50 4c36 34 44 40 40 58-3 16-24 18-34 6 0 12 4 20 10 26H34c6-6 10-14 10-26-10 12-31 10-34-6C6 44 14 38 50 4z"/></svg>'];
 
 /* ---------- Bildschirme ---------- */
+/* Jede Kartenart hat ihre Farbe, Aufgaben die des Tons */
+function kartenFarbe(){const c=S.screen==='game'?S.cur:null;if(!c)return S.tone;
+  if(c.k==='mini')return['exposed','bus'].includes(c.g)?c.g:'mini';
+  return{water:'water',shot:'shot',end:'end',ehrung:'ehrung',mission:'mission',bilanz:'mission'}[c.k]??S.tone}
 function draw(anim){
   save();
-  document.documentElement.style.setProperty('--ton',color(['water','shot','end'].includes(S.cur?.k)?S.cur.k:['exposed','bus'].includes(S.cur?.g)&&S.screen==='game'?S.cur.g:['mission','bilanz'].includes(S.cur?.k)&&S.screen==='game'?'mission':S.tone));
+  document.documentElement.style.setProperty('--ton',color(kartenFarbe()));
   document.body.style.setProperty('--letzte',color({tone:'ab18',crash:'shot'}[S.screen]??S.tone));
   document.body.classList.toggle('klar',!!S.set.klar);
   document.body.classList.toggle('pastell',!!S.set.pastel);
@@ -218,6 +223,7 @@ const foot=(l='Weiter',skip=true)=>`<div class="unten"><button data-a="back" ${S
 function game(anim){
   const c=S.cur;let b;
   if(c.k==='mini')return miniIntro();if(c.k==='mission')return deal();if(c.k==='bilanz')return bilanz();
+  if(c.k==='ehrung'){stop();ehrung(app,{leute:c.o.filter(P).map(id=>({name:P(id).name,sips:P(id).sips})),bus:!!S.set.bus,tone,noise,fertig:()=>next()});return}
   if(c.k==='water')b=`<div class="karte" data-a="next">${ART.water}<h2>Wasserrunde</h2><p class="text">Halbzeit! Alle trinken ein Glas Wasser, dann geht es weiter.</p></div>${foot('Ausgetrunken',false)}`;
   else if(c.k==='end')b=`<div class="karte" data-a="next">${ART.Regel}<h2>Regel vorbei</h2><p class="text">${fill(c.text,c.who)}</p></div>${foot('Weiter',false)}`;
   else{
@@ -235,6 +241,7 @@ function cardTimer(btn,s){
   each(100,()=>{const l=Math.max(0,Math.ceil((end-performance.now())/1000));if(l!==last){last=l;btn.textContent=l||'Zeit um';l?snd.tick():snd.boom()}if(!l)stop()});
 }
 function endView(){
+  if(S.ehr){app.innerHTML=`<section class="seite start"><div class="plakat"><h1>Das war’s!</h1>${HERO}</div><div class="tafel"><h2>Noch eine Runde?</h2><p>${S.n} Karten gespielt.</p><button class="gross" style="margin-top:16px" data-a="toTone">Neue Runde</button><div class="knoepfe"><button data-a="home">Zum Start</button></div></div></section>`;return}
   const by=f=>[...S.P].sort((a,b)=>b[f]-a[f]),left=new Set(S.P.map(p=>p.id)),title={};
   const give=(p,t)=>{if(p&&left.has(p.id)){title[p.id]=t;left.delete(p.id)}};
   const s=by('sips'),w=by('wins');
@@ -281,7 +288,7 @@ const MINI={
 };
 function newMini(g){
   if(!g){const can=k=>!MINI[k].fix&&S.P.length>=(MINI[k].min||2);S.bag=S.bag.filter(k=>MINI[k]&&can(k));if(!S.bag.length)S.bag=mix(Object.keys(MINI).filter(can));g=S.bag.pop()}
-  return {k:'mini',g,who:g==='bus'&&S.n>=S.len&&S.live?[lowest()]:MINI[g].n===8?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
+  return {k:'mini',g,who:g==='bus'&&S.n>=S.len&&S.live?[P(S.fahrer)?S.fahrer:lowest()]:MINI[g].n===8?mix(S.P).map(p=>p.id):pickPlayers(Math.min(MINI[g].n,S.P.length))};
 }
 function frame(h,cls=''){app.innerHTML=`<section class="seite spiel ${cls}">${h}</section>`;fit()}
 /* Kartentext so groß wie möglich, aber immer vollständig sichtbar */
