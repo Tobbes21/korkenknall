@@ -649,7 +649,7 @@ function fill(t,who){
 function pull(key,list){let b=S.bags[key]?.filter(i=>i<list.length);S.bags[key]=b;if(!b?.length)b=S.bags[key]=mix(list.keys());return list[b.pop()]??list[0]}
 function drawCard(){
   const all=DECK[S.tone], keys=S.rules.map(r=>r.k);
-  const ok=i=>{const c=all[i];return c&&c.min<=S.P.length&&!(c.r&&(S.rules.length>1||keys.includes(c.k)||S.lastRule))};
+  const ok=i=>{const c=all[i];return c&&c.min<=S.P.length&&!(c.r&&(S.n>=S.len-1||S.rules.length>1||keys.includes(c.k)||S.lastRule))};
   let d=S.deck[S.tone]||(S.deck[S.tone]=mix(all.keys()));
   let at=d.findIndex(ok);
   if(at<0){d=S.deck[S.tone]=mix(all.keys());at=d.findIndex(ok)}
@@ -675,6 +675,7 @@ function next(skip){
     const d=cardOf(c);
     if(d.r)S.rules.push({t:d.t,k:d.k,e:d.e,left:d.r,who:c.who});
     S.since.mini++;S.since.ex=(S.since.ex||0)+1;S.n++;
+    if(S.n>=S.len){S.rules.forEach(r=>S.queue.push({k:'end',text:r.e,who:r.who}));S.rules=[]}  // letzte Karte: offene Regeln enden
   }
   if(S.queue.length)S.cur=S.queue.shift();
   else if(S.n>=S.len){                              // Schluss: Missionen auflösen, Busfahrer, Endstand
