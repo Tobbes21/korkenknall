@@ -212,7 +212,7 @@ function home(){
   ${S.live?'<button class="gross" data-a="resume">Spiel fortsetzen</button>':`<button class="gross" data-a="toTone" ${no}>Los geht’s</button>`}
   <div class="knoepfe">${S.live?'<button data-a="toTone">Neues Spiel</button>':''}<button data-a="minis" ${no}>Minispiele</button><button data-a="settings">Einstellungen</button></div></div></section>`;
 }
-const nameForm=()=>`<form id="nf"><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done" ${S.P.length>7?'disabled':''}><button ${S.P.length>7?'disabled':''}>Dazu</button></form>
+const nameForm=()=>`<form id="nf"><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done" ${S.P.length>7?'disabled':''}><button ${S.P.length>7?'disabled':''} aria-label="Name hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></form>
   <p id="nerr" role="status" style="color:var(--ti);font-weight:700"></p><div class="namen">${S.P.map((p,i)=>`<button style="background:${color(['harmlos','frech','ab18','water','shot'][i%5])}" data-a="del" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${esc(p.name)}<span>×</span></button>`).join('')}</div>`;
 function toneView(){
   app.innerHTML=`<section class="seite wahl"><header><button class="leise" style="margin-left:-12px" data-a="home">Zurück</button><h1>Welcher Ton?</h1></header>
